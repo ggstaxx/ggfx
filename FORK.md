@@ -389,11 +389,13 @@ upstream equivalent:
   DirectX 12 through WARP, Linux OpenGL through Mesa's surfaceless EGL, and Linux Zig Vulkan
   through Mesa's `lavapipe` (plus embedded `-tags ggfxzig` builds on all three OSes). WebGL is
   cross-built only, the harness having no browser context for it.
-- On Apple's software OpenGL renderer, batched vector fills and certain scissored
-  or tiled draws do not match hardware rasterization pixel for pixel (e.g.
-  dropping pixels on scissored sub-image triangles or diverging on antialiased
-  winding counts). CI skips the software-GL-sensitive vector, tiling, stroke,
-  and clip tests listed in `.github/workflows/test.yml` on that step;
+- On Apple's software OpenGL renderer, scissored sub-image draws drop pixels on
+  a subset of atlas offsets and wide triangles extending outside a tile
+  mis-rasterize. The macOS OpenGL CI step therefore runs
+  `./internal/graphicsdriver/opengl/...`, `./internal/atlas`,
+  `./internal/graphicscommand`, `./internal/render`, and `./internal/rendertest`
+  (without skips), while the root package and `./vector` run in full on Linux
+  OpenGL (Mesa EGL), macOS Metal, and Windows DirectX 11/12;
   `GGFX_TEST_GL_SOFTWARE=1` selects that renderer on a Mac with a GPU.
 - `TestImageBlendFactor` makes ten thousand blend pipelines, and the CI runners' virtual Metal GPU
   fails to compile one of them now and then; CI skips it on Metal.

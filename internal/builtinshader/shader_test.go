@@ -20,9 +20,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/builtinshader"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/shader"
+	"github.com/ggstaxx/ggfx/internal/builtinshader"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/shader"
 )
 
 // evalAdjustRepeat mirrors the exact IEEE-754 float32 operations in

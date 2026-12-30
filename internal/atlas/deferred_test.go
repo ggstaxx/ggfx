@@ -22,9 +22,9 @@ import (
 	"time"
 	"weak"
 
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/recent"
 )
 
 // isolateDeferredForTest sets aside any pending deferred work from earlier tests (or GC cleanups)

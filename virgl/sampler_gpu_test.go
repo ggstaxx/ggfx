@@ -22,9 +22,9 @@ import (
 	"image"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/proto"
-	"github.com/ironpark/ggfx/virgl/vtest"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/vtest"
 )
 
 // Layout of the texture scene: a 64 x 64 target with a 4 x 4 grid of cells of 16 x 16 pixels.

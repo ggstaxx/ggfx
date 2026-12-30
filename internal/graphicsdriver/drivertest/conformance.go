@@ -24,10 +24,10 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/builtinshader"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/shader"
+	"github.com/ggstaxx/ggfx/internal/builtinshader"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/shader"
 )
 
 // Options configures a conformance run.

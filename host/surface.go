@@ -20,10 +20,10 @@ import (
 	"image/color"
 	"time"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/internal/bridge"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/internal/bridge"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 // SurfaceTarget is what a surface presents to: an [NSView] for Metal, an [HWND] for DirectX, an

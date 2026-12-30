@@ -20,8 +20,8 @@ import (
 	"math/rand/v2"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/vector"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/vector"
 )
 
 // uiFrame is a frame of a UI as ggui draws it: widgets, each on its own clipped sub-image, with a

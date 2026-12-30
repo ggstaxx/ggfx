@@ -21,8 +21,8 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/shader"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/shader"
 )
 
 const codegenFullShader = `

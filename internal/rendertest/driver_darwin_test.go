@@ -17,9 +17,9 @@
 package rendertest_test
 
 import (
-	"github.com/ironpark/ggfx/host"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/metal"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/opengl"
+	"github.com/ggstaxx/ggfx/host"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/metal"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/opengl"
 )
 
 // Metal is on every Mac this runs on.

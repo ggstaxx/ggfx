@@ -29,9 +29,9 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	gcolor "github.com/ironpark/ggfx/internal/color"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/metal/mtl"
+	gcolor "github.com/ggstaxx/ggfx/internal/color"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/metal/mtl"
 )
 
 var sel_isOpaque = objc.RegisterName("isOpaque")

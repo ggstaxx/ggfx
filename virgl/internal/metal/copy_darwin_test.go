@@ -20,7 +20,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // byteFormats are the four formats of four bytes, which a copy converts.

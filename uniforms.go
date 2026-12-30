@@ -14,7 +14,7 @@
 
 package ggfx
 
-import "github.com/ironpark/ggfx/internal/shader"
+import "github.com/ggstaxx/ggfx/internal/shader"
 
 // UniformScalar is a Go type that a [Uniforms] setter accepts for one scalar element:
 // int, int32, uint32, float32 or float64.

@@ -22,8 +22,8 @@ import (
 	"math/rand/v2"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/vector"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/vector"
 )
 
 // cacheScenes are scenes whose paths the stencil cache sees again: in later flushes of a frame and

@@ -6,7 +6,7 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // The driver's memory report follows an image from its creation to its disposal; a backend

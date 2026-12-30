@@ -15,7 +15,7 @@ import (
 	"github.com/gogpu/naga/ir"
 	"github.com/gogpu/naga/msl"
 
-	"github.com/ironpark/ggfx/internal/shader"
+	"github.com/ggstaxx/ggfx/internal/shader"
 )
 
 // User shaders that differ in what the vertex stage could pick up from the module: none of the

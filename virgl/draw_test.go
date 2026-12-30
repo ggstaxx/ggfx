@@ -26,9 +26,9 @@ import (
 
 	"github.com/gogpu/naga/ir"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/proto"
-	"github.com/ironpark/ggfx/virgl/vtest"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/vtest"
 )
 
 // drawVS moves the position by CONST[0].xy and passes IN[1] on as GENERIC[0].

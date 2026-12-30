@@ -23,11 +23,11 @@ import (
 	"sync/atomic"
 	"weak"
 
-	"github.com/ironpark/ggfx/internal/atlas"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicscommand"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx/internal/atlas"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicscommand"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/recent"
 )
 
 // panicOnErrorOnReadingPixels indicates whether reading pixels panics on an error or not.

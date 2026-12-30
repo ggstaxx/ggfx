@@ -21,12 +21,12 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/atlas"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicscommand"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/render"
-	etesting "github.com/ironpark/ggfx/internal/testing"
+	"github.com/ggstaxx/ggfx/internal/atlas"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicscommand"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/render"
+	etesting "github.com/ggstaxx/ggfx/internal/testing"
 )
 
 var errRejected = errors.New("rejected by the test driver")

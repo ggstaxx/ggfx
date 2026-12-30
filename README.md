@@ -42,7 +42,7 @@ go build -tags ggfxzig ./...
 
 Add `ggfxnoembed` to leave the library out and ship it yourself, next to the
 executable or at a path fixed at link time. The libraries are attached to each
-[release](https://github.com/ironpark/ggfx/releases). See
+[release](https://github.com/ggstaxx/ggfx/releases). See
 [docs/zig-driver-design.md](docs/zig-driver-design.md#build-tags-and-the-embedded-library).
 
 ## License

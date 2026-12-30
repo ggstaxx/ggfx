@@ -15,8 +15,8 @@
 package virgl
 
 import (
-	"github.com/ironpark/ggfx/virgl/proto"
-	"github.com/ironpark/ggfx/virgl/vtest"
+	"github.com/ggstaxx/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/vtest"
 )
 
 // FormatLayout is the linear layout of a resource at level 0. A row of blocks has no padding, and a

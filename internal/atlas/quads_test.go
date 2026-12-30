@@ -20,10 +20,10 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/atlas"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx/internal/atlas"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 func TestDrawQuadsAndInstancesCoalescedRuns(t *testing.T) {

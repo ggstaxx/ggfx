@@ -17,9 +17,9 @@ package render
 import (
 	"fmt"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/directx"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/opengl"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/directx"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/opengl"
 )
 
 func newGraphicsDriverFor(lib GraphicsLibrary, o *Options) (graphicsdriver.Graphics, error) {

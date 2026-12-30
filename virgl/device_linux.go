@@ -21,8 +21,8 @@ import (
 	"fmt"
 	"os"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/internal/vulkan"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/vulkan"
 )
 
 // openDevice opens a Vulkan 1.3 device of the system: the best one that runs on a GPU, or one that runs

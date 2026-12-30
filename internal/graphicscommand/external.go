@@ -18,7 +18,7 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // Size returns the image's logical size in pixels.

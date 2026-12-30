@@ -17,8 +17,8 @@ package atlas
 import (
 	"sync"
 
-	"github.com/ironpark/ggfx/internal/graphicscommand"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicscommand"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // externalRelease follows an external image from its deallocation to the driver's release

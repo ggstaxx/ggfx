@@ -23,11 +23,11 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/color"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/metal"
-	"github.com/ironpark/ggfx/internal/shader"
+	"github.com/ggstaxx/ggfx/internal/color"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/metal"
+	"github.com/ggstaxx/ggfx/internal/shader"
 )
 
 // TestReplayEmptyPlaceholderNonOriginTexelMetal verifies on a real Metal GPU that sampling a

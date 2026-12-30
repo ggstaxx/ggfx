@@ -29,7 +29,7 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // The tests of this file make one Vulkan function of a device fail. A device calls Vulkan through the

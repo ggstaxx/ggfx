@@ -17,9 +17,9 @@ package rendertest_test
 import (
 	"errors"
 
-	"github.com/ironpark/ggfx/host"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/directx"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/opengl"
+	"github.com/ggstaxx/ggfx/host"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/directx"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/opengl"
 )
 
 // DirectX draws with no window, with WARP where there is no GPU; OpenGL would need a window for a

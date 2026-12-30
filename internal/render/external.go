@@ -21,9 +21,9 @@ import (
 	"image"
 	"slices"
 
-	"github.com/ironpark/ggfx/internal/atlas"
-	"github.com/ironpark/ggfx/internal/graphicscommand"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/atlas"
+	"github.com/ggstaxx/ggfx/internal/graphicscommand"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // overrideDriver is the driver Init uses instead of the platform's, set by SetDriver. The remote

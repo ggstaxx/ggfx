@@ -28,7 +28,7 @@ import (
 	"time"
 	"unsafe"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 type frameTrackFixup struct {

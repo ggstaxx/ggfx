@@ -17,7 +17,7 @@ package virgl
 import (
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // testDeviceOptions are the options of the device that each Mac has: the default Metal device. macOS has no

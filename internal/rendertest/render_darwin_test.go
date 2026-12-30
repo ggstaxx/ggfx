@@ -19,8 +19,8 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 func TestDrawWithoutWindow(t *testing.T) {

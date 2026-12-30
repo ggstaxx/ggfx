@@ -19,7 +19,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver/metal/mtl"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/metal/mtl"
 )
 
 // CopyFromBuffer copies rows tightly packed at an offset in a buffer to a region of a texture, for

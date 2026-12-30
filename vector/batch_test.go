@@ -22,8 +22,8 @@ import (
 	"math/rand/v2"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/vector"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/vector"
 )
 
 // The tests in this file check that rendering the paths contained in their bounds together, to the

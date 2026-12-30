@@ -17,8 +17,8 @@
 package remote_test
 
 import (
-	"github.com/ironpark/ggfx/internal/graphicsdriver/metal"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/opengl"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/metal"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/opengl"
 )
 
 // gpuDriverUsed returns the name of a platform driver the process made a device of, if any.

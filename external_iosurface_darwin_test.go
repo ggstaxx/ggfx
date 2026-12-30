@@ -31,9 +31,9 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/host"
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/host"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 const (

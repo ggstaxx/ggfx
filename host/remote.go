@@ -14,7 +14,7 @@
 
 package host
 
-import "github.com/ironpark/ggfx/internal/graphicsdriver"
+import "github.com/ggstaxx/ggfx/internal/graphicsdriver"
 
 // RemoteTarget is the target of a surface of the remote driver: a window of the viewer an app
 // installed with ggfx/remote draws to. ID identifies the surface (0 defaults to 1).

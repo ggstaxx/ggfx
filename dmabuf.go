@@ -18,8 +18,8 @@ import (
 	"errors"
 	"image"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 // DMABufPlane describes one memory plane of a Linux DMA-BUF image.
@@ -33,11 +33,11 @@ type DMABufPlane struct {
 // DMABufDesc describes a Linux DMA-BUF image to import via [NewExternalDMABufImage].
 //
 // Every plane must carry the same explicit DRM format modifier, one that
-// [github.com/ironpark/ggfx/host.QueryVulkanDRMInfo] lists for FourCC with as many planes as
+// [github.com/ggstaxx/ggfx/host.QueryVulkanDRMInfo] lists for FourCC with as many planes as
 // the modifier defines; DRM_FORMAT_MOD_INVALID (implicit modifiers) is refused. All planes
 // must live in one DMA-BUF object: planes in separate objects (disjoint) are refused.
 //
-// Where [github.com/ironpark/ggfx/host.QueryVulkanDRMInfo] lists it, DRM_FORMAT_NV12
+// Where [github.com/ggstaxx/ggfx/host.QueryVulkanDRMInfo] lists it, DRM_FORMAT_NV12
 // (0x3231564e) is supported as well: what a video decoder or a camera gives. Such a buffer is
 // imported without a copy and converted to RGB as it is drawn (see YUVMatrix and YUVRange
 // below). Its Width and Height are even, and it has exactly two planes: Y, then interleaved
@@ -88,14 +88,14 @@ type DMABufDesc struct {
 // onRelease runs on a goroutine of its own, never on the render thread, one callback at
 // a time and in no particular order. Unless the host runs with SingleThread, it may call
 // ggfx functions (for example to import the next buffer). With
-// [github.com/ironpark/ggfx/host.Options] SingleThread, operations that execute graphics
+// [github.com/ggstaxx/ggfx/host.Options] SingleThread, operations that execute graphics
 // commands—NewExternalDMABufImage among them—must run on the renderer's thread, so the
 // callback must hand such work over to it instead.
 //
 // onRelease is not called the moment the GPU is done with the buffer, but some milliseconds
 // later, whether or not anything is rendered meanwhile. With SingleThread, though, releases are
 // collected only when the renderer submits a frame or trims, or by
-// [github.com/ironpark/ggfx/host.PollReleases]: an application that renders only when a new
+// [github.com/ggstaxx/ggfx/host.PollReleases]: an application that renders only when a new
 // buffer arrives must call it, or its producer can wait forever for a buffer back. Callbacks
 // still pending when the driver closes are always delivered, after its GPU device is destroyed
 // (or abandoned, if it could not be confirmed idle), possibly after Close has returned.

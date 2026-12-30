@@ -4,7 +4,7 @@ name: Release
 # workflow runs on, tags that commit and publishes a GitHub release with the libraries attached.
 #
 # The commit with the libraries is reachable from the tag only, so the branch carries no
-# binaries while `go get github.com/ironpark/ggfx@<version>` has what -tags ggfxzig embeds.
+# binaries while `go get github.com/ggstaxx/ggfx@<version>` has what -tags ggfxzig embeds.
 
 on:
   workflow_dispatch:
@@ -108,7 +108,7 @@ jobs:
           library is embedded in the program, so nothing else needs to be installed:
 
           \`\`\`sh
-          go get github.com/ironpark/ggfx@$VERSION
+          go get github.com/ggstaxx/ggfx@$VERSION
           go build -tags ggfxzig ./...
           \`\`\`
 

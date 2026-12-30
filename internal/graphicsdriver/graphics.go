@@ -19,8 +19,8 @@ import (
 	"image"
 	"sync/atomic"
 
-	"github.com/ironpark/ggfx/internal/color"
-	"github.com/ironpark/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/color"
+	"github.com/ggstaxx/ggfx/internal/graphics"
 )
 
 type DstRegion struct {

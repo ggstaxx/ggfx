@@ -19,7 +19,7 @@ package render
 import (
 	"errors"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // forceSingleThread reports whether the graphics commands always run on the goroutine that

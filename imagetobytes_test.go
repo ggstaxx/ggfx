@@ -21,7 +21,7 @@ import (
 	"image/color/palette"
 	"testing"
 
-	"github.com/ironpark/ggfx"
+	"github.com/ggstaxx/ggfx"
 )
 
 func TestImageToBytes(t *testing.T) {

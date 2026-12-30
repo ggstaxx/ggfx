@@ -21,8 +21,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/metal/mtl"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/metal/mtl"
 )
 
 // TestDisplayPacerCallbackDuringStopIdle verifies that an output callback entering while

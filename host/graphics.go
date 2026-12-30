@@ -15,7 +15,7 @@
 package host
 
 import (
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 // GraphicsLibrary represents graphics libraries supported by the renderer.

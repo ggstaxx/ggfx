@@ -15,7 +15,7 @@
 // Package d3d11 implements gpu3d.Device with Direct3D 11.
 //
 // The files d3d11, d3d, dxgi, and api hold the Direct3D bindings. They are a copy of the declarations of
-// github.com/ironpark/ggfx/internal/graphicsdriver/directx that this package uses, and they add the
+// github.com/ggstaxx/ggfx/internal/graphicsdriver/directx that this package uses, and they add the
 // declarations that only this package needs. The module virgl does not import ggfx, so a change of the
 // renderer cannot break it.
 package d3d11
@@ -23,7 +23,7 @@ package d3d11
 import (
 	"golang.org/x/sys/windows"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // Device3DOptions are the options of NewDevice3D.

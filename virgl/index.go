@@ -19,7 +19,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // cutIndex is the 2-byte index that ends a primitive in Direct3D 11, also in a list. OpenGL ES 2.0 has no

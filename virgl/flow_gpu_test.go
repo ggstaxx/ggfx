@@ -21,8 +21,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/proto"
 )
 
 // flowConsts holds the conditions all bits, 1, the sign bit, and 0 in CONST[0]. CONST[1] holds the

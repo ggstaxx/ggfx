@@ -18,7 +18,7 @@ import (
 	"math"
 	"slices"
 
-	"github.com/ironpark/ggfx"
+	"github.com/ggstaxx/ggfx"
 )
 
 // LineCap represents the way in which how the ends of the stroke are rendered.

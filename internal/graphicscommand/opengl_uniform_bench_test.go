@@ -19,11 +19,11 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicscommand"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/render"
-	"github.com/ironpark/ggfx/internal/shader"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicscommand"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx/internal/shader"
 )
 
 // BenchmarkFlushDistinctUserUniforms enqueues and flushes 300 draws that each carry a distinct

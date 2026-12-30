@@ -21,7 +21,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // TestDeviceLinux opens the Vulkan device of the machine through the decoder. A machine without a

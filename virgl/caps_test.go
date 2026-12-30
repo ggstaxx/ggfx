@@ -24,8 +24,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/proto"
-	"github.com/ironpark/ggfx/virgl/vtest"
+	"github.com/ggstaxx/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/vtest"
 )
 
 // limitedDir holds the recordings made with the capability set of this server.

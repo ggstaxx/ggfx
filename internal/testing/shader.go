@@ -18,7 +18,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/ironpark/ggfx/internal/shader"
+	"github.com/ggstaxx/ggfx/internal/shader"
 )
 
 // ShaderProgramFill returns a shader to fill the framebuffer with a color.

@@ -16,7 +16,7 @@
 
 package remote_test
 
-import "github.com/ironpark/ggfx/internal/graphicsdriver/opengl"
+import "github.com/ggstaxx/ggfx/internal/graphicsdriver/opengl"
 
 // gpuDriverUsed returns the name of a platform driver the process made a device of, if any.
 func gpuDriverUsed() string {

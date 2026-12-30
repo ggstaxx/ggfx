@@ -21,9 +21,9 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/host"
-	"github.com/ironpark/ggfx/vector"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/host"
+	"github.com/ggstaxx/ggfx/vector"
 )
 
 // viewSurface is a Metal surface on an NSView in no window, made on the main thread, or nil when

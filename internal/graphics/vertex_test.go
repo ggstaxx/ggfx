@@ -6,8 +6,8 @@ package graphics_test
 import (
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/shader"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/shader"
 )
 
 // The constants the internal uniform block is filled by must be where the prelude declares the

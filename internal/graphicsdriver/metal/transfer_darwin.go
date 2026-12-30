@@ -20,8 +20,8 @@ import (
 	"structs"
 	"unsafe"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/metal/mtl"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/metal/mtl"
 )
 
 // Pixel uploads, the copy of the last presented frame into a kept drawable and, with unified

@@ -15,7 +15,7 @@
 package directx
 
 import (
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // pipelineStateKey identifies a pipeline state of a shader. A pipeline state is made for one

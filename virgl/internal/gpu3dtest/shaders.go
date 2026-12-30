@@ -24,7 +24,7 @@ import (
 	"github.com/gogpu/naga/valid"
 	"github.com/gogpu/naga/wgsl"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // Entry points of each shader of the suite, in each language. The Metal Shading Language reserves the name

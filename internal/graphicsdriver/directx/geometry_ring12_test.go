@@ -18,8 +18,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/recent"
 )
 
 func TestAlignUpGeometryRing(t *testing.T) {

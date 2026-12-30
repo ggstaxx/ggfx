@@ -18,8 +18,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/shader"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/shader"
 )
 
 func TestCompile3DVertexTextureRejected(t *testing.T) {

@@ -20,7 +20,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/ironpark/ggfx/host"
+	"github.com/ggstaxx/ggfx/host"
 )
 
 func init() {

@@ -23,10 +23,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/internal/tgsi"
-	"github.com/ironpark/ggfx/virgl/proto"
-	"github.com/ironpark/ggfx/virgl/vtest"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/tgsi"
+	"github.com/ggstaxx/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/vtest"
 )
 
 // errFake is the cause of each device call that a test makes fail.

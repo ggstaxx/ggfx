@@ -31,11 +31,11 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/ironpark/ggfx/internal/color"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/metal/mtl"
-	"github.com/ironpark/ggfx/internal/shader"
+	"github.com/ggstaxx/ggfx/internal/color"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/metal/mtl"
+	"github.com/ggstaxx/ggfx/internal/shader"
 )
 
 func newClosableTestGraphics(t *testing.T) *Graphics {

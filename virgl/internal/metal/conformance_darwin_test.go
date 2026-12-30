@@ -17,8 +17,8 @@ package metal
 import (
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/internal/gpu3dtest"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3dtest"
 )
 
 // TestDeviceMetalConformance runs the shared gpu3d conformance suite on the Metal device so both

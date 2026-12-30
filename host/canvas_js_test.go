@@ -19,7 +19,7 @@ package host_test
 import (
 	"syscall/js"
 
-	"github.com/ironpark/ggfx/host"
+	"github.com/ggstaxx/ggfx/host"
 )
 
 func newCanvasSurface() (ok bool, err error) {

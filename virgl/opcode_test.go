@@ -19,7 +19,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/proto"
 )
 
 // refusedFS returns drawFS with the instructions of body before its MOV. The body uses TEMP[0].

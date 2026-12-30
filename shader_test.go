@@ -18,7 +18,7 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/ironpark/ggfx"
+	"github.com/ggstaxx/ggfx"
 )
 
 func TestShaderFill(t *testing.T) {

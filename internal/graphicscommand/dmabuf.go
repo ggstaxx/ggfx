@@ -17,7 +17,7 @@ package graphicscommand
 import (
 	"errors"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // QueryVulkanDRMInfo queries Linux Vulkan DRM render-node and format/modifier

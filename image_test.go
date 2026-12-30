@@ -28,11 +28,11 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/render"
-	t "github.com/ironpark/ggfx/internal/testing"
-	"github.com/ironpark/ggfx/internal/testresources"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/render"
+	t "github.com/ggstaxx/ggfx/internal/testing"
+	"github.com/ggstaxx/ggfx/internal/testresources"
 )
 
 // maxImageSize is a maximum image size that should work in almost every environment.

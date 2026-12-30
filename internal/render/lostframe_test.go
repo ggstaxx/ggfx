@@ -21,9 +21,9 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/internal/render"
-	"github.com/ironpark/ggfx/vector"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx/vector"
 )
 
 // fillPolygon fills a polygon about w pixels wide and 40 pixels high to dst, which covers (8, 20).

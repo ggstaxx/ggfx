@@ -26,7 +26,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/ironpark/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/proto"
 )
 
 // Backend receives decoded requests of one connection.

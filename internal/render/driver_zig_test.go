@@ -21,7 +21,7 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver/zigdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/zigdriver"
 )
 
 func getDriverFallbackErr() error {

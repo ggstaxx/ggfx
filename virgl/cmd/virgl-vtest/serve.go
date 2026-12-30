@@ -25,8 +25,8 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/ironpark/ggfx/virgl"
-	"github.com/ironpark/ggfx/virgl/vtest"
+	"github.com/ggstaxx/ggfx/virgl"
+	"github.com/ggstaxx/ggfx/virgl/vtest"
 )
 
 // maxConnections is the number of connections that run at the same time.

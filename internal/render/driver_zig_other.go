@@ -16,7 +16,7 @@
 
 package render
 
-import "github.com/ironpark/ggfx/internal/graphicsdriver"
+import "github.com/ggstaxx/ggfx/internal/graphicsdriver"
 
 func newZigGraphicsDriver(lib GraphicsLibrary, o *Options) (graphicsdriver.Graphics, GraphicsLibrary, error) {
 	return nil, 0, errUnsupported(lib)

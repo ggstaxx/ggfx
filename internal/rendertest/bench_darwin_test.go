@@ -18,8 +18,8 @@ import (
 	"image"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/host"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/host"
 )
 
 // BenchmarkGlyphChurn makes 200 new alpha images a frame, as a text renderer makes glyphs, and

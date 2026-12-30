@@ -22,7 +22,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // TestDrawVertex65535 draws a quad whose first corner is the vertex 65535, the largest 2-byte index, on each

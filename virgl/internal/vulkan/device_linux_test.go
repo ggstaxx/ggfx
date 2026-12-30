@@ -35,7 +35,7 @@ import (
 
 	"github.com/gogpu/naga/ir"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // deviceSide is the width and the height of most targets of the device tests, in texels.

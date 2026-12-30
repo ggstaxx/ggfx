@@ -157,11 +157,11 @@ jobs:
         run: |
           go list ./... \
             | grep -v -x -F \
-              -e github.com/ironpark/ggfx \
-              -e github.com/ironpark/ggfx/internal/atlas \
-              -e github.com/ironpark/ggfx/internal/graphicscommand \
-              -e github.com/ironpark/ggfx/internal/render \
-              -e github.com/ironpark/ggfx/vector \
+              -e github.com/ggstaxx/ggfx \
+              -e github.com/ggstaxx/ggfx/internal/atlas \
+              -e github.com/ggstaxx/ggfx/internal/graphicscommand \
+              -e github.com/ggstaxx/ggfx/internal/render \
+              -e github.com/ggstaxx/ggfx/vector \
             | xargs go test -shuffle=on -v
 
       - name: go test (Linux Zig Vulkan)
@@ -221,7 +221,7 @@ jobs:
         run: |
           env GGFX_DRIVER_STRICT=1 \
             go test -tags ggfxzig,ggfxnoembed -shuffle=on -v \
-              -ldflags "-X github.com/ironpark/ggfx/internal/graphicsdriver/zigdriver.LibraryPath=$PWD/zig/zig-out/lib/libggfx_driver.dylib" \
+              -ldflags "-X github.com/ggstaxx/ggfx/internal/graphicsdriver/zigdriver.LibraryPath=$PWD/zig/zig-out/lib/libggfx_driver.dylib" \
               ./internal/rendertest
 
   # virgl is a module of its own, so the ./... of the other jobs skips it. gofmt in the Lint job reads it.
@@ -258,7 +258,7 @@ jobs:
         run: |
           cd virgl
           mods="$(go list -m all)"
-          if grep -E '^github\.com/ironpark/ggfx( |$)' <<<"$mods"; then
+          if grep -E '^github\.com/ggstaxx/ggfx( |$)' <<<"$mods"; then
             echo "error: the module virgl must not depend on the module ggfx"
             exit 1
           fi

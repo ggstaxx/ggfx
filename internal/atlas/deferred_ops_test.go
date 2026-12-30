@@ -23,12 +23,12 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/ironpark/ggfx/internal/atlas"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/render"
-	"github.com/ironpark/ggfx/internal/shader"
-	etesting "github.com/ironpark/ggfx/internal/testing"
+	"github.com/ggstaxx/ggfx/internal/atlas"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx/internal/shader"
+	etesting "github.com/ggstaxx/ggfx/internal/testing"
 )
 
 func makeSolidAtlasImage(t *testing.T, w, h int, c color.RGBA) *atlas.Image {

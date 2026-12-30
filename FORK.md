@@ -15,7 +15,7 @@ commit is cherry-picked. See "Upstream" below.
 | License | Apache-2.0, unchanged. See `LICENSE` and `NOTICE.md`. |
 | Go | 1.27 or later; the fork uses generic methods. |
 
-The module path is `github.com/ironpark/ggfx` and the root package is
+The module path is `github.com/ggstaxx/ggfx` and the root package is
 `ggfx`.
 
 ## Shaders: WGSL through naga instead of Kage

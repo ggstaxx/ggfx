@@ -18,7 +18,7 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/ironpark/ggfx/internal/cocoa"
+	"github.com/ggstaxx/ggfx/internal/cocoa"
 )
 
 // On arm64, a struct larger than 16 bytes that is not a homogeneous aggregate of at most four

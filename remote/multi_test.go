@@ -20,13 +20,13 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/host"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	rd "github.com/ironpark/ggfx/internal/graphicsdriver/remote"
-	"github.com/ironpark/ggfx/internal/shader"
-	"github.com/ironpark/ggfx/remote"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/host"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	rd "github.com/ggstaxx/ggfx/internal/graphicsdriver/remote"
+	"github.com/ggstaxx/ggfx/internal/shader"
+	"github.com/ggstaxx/ggfx/remote"
 )
 
 // TestMultiSurfaceHostFrames draws to two remote host surfaces in one frame and disposes the

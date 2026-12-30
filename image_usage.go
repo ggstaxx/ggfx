@@ -14,7 +14,7 @@
 
 package ggfx
 
-import "github.com/ironpark/ggfx/internal/bridge"
+import "github.com/ggstaxx/ggfx/internal/bridge"
 
 // The pending slot holds the work ggfx's own packages deferred on an image, which runs before the
 // image is used. They reach it through internal/bridge: vector keeps the fills pending for an image

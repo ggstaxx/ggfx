@@ -18,7 +18,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx/internal/recent"
 )
 
 func TestStagingDimensions(t *testing.T) {

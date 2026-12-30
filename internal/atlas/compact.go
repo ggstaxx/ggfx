@@ -20,10 +20,10 @@ import (
 	"image"
 	"slices"
 
-	"github.com/ironpark/ggfx/internal/graphicscommand"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/packing"
-	"github.com/ironpark/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx/internal/graphicscommand"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/packing"
+	"github.com/ggstaxx/ggfx/internal/recent"
 )
 
 // A page grows as images come, but gives its room back only once all of them have gone. A page

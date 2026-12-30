@@ -28,7 +28,7 @@ import (
 
 	"github.com/gogpu/naga/ir"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // TestShaderSets verifies that the suite has each shader in each shader language, with the entry point of

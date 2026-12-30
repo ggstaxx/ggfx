@@ -25,7 +25,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // side is the width and the height of the targets of the suite, in texels.

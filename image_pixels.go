@@ -21,8 +21,8 @@ import (
 	"image/draw"
 	"math"
 
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 var _ draw.RGBA64Image = (*Image)(nil)

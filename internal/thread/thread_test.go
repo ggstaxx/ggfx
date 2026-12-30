@@ -23,7 +23,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ironpark/ggfx/internal/thread"
+	"github.com/ggstaxx/ggfx/internal/thread"
 )
 
 func TestNestedLoop(t *testing.T) {

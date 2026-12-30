@@ -17,7 +17,7 @@ package ggfx
 import (
 	"fmt"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // Blend is a blending way of the source color and the destination color.

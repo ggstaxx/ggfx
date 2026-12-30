@@ -19,8 +19,8 @@ import (
 	"syscall/js"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver/opengl/gl"
-	"github.com/ironpark/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/opengl/gl"
+	"github.com/ggstaxx/ggfx/internal/recent"
 )
 
 // fakeWebGLContextSource creates an object that behaves like a WebGL context enough for the tests.

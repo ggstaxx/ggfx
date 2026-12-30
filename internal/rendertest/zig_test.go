@@ -16,7 +16,7 @@
 
 package rendertest_test
 
-import "github.com/ironpark/ggfx/internal/graphicsdriver/zigdriver"
+import "github.com/ggstaxx/ggfx/internal/graphicsdriver/zigdriver"
 
 // zigDeviceCreated reports whether the process made a device of the Zig driver.
 func zigDeviceCreated() bool {

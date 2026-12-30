@@ -19,9 +19,9 @@ import (
 	"sync"
 	"weak"
 
-	"github.com/ironpark/ggfx/internal/pool"
-	"github.com/ironpark/ggfx/internal/recent"
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx/internal/pool"
+	"github.com/ggstaxx/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 // subImageSweepInterval is how many ticks apart subImageCache is swept on cache misses and

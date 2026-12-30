@@ -19,8 +19,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/proto"
-	"github.com/ironpark/ggfx/virgl/vtest"
+	"github.com/ggstaxx/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/vtest"
 )
 
 // mustSibling returns a sibling of d. The test closes the sibling when it ends.

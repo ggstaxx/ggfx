@@ -18,8 +18,8 @@ import (
 	"fmt"
 	"syscall/js"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/opengl"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/opengl"
 )
 
 // forceSingleThread reports whether the graphics commands always run on the goroutine that

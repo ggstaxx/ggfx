@@ -17,7 +17,7 @@
 // are its type parameters.
 package bridge
 
-import "github.com/ironpark/ggfx/internal/render"
+import "github.com/ggstaxx/ggfx/internal/render"
 
 // ImageHooks are the functions of ggfx's Image, I being *ggfx.Image.
 type ImageHooks[I any] struct {

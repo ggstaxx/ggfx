@@ -19,8 +19,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/proto"
 )
 
 // newIndexFixture returns the decoder and the device of newDrawFixture. The resource 4 is bound as the

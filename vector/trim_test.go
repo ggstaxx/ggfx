@@ -19,9 +19,9 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/internal/render"
-	"github.com/ironpark/ggfx/vector"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx/vector"
 )
 
 func runTrimInVectorTest(t *testing.T) {

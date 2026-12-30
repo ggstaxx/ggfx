@@ -23,7 +23,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 func TestValidMotionLayers(t *testing.T) {

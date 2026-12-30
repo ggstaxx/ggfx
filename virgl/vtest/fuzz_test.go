@@ -21,7 +21,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/proto"
 )
 
 const (

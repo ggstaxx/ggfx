@@ -20,7 +20,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // validatedDevice is the part of a device that runs a validation layer: the Vulkan device of Linux has

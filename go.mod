@@ -1,4 +1,4 @@
-module github.com/ironpark/ggfx
+module github.com/ggstaxx/ggfx
 
 go 1.27.0
 

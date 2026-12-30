@@ -19,7 +19,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/proto"
 )
 
 // newAttachFamily returns a root and a sibling on a draw device. The root creates the texture 1, the

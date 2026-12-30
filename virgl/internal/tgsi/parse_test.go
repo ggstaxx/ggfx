@@ -27,7 +27,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/ironpark/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/proto"
 )
 
 // shaderFiles lists the shader texts of testdata/shaders.

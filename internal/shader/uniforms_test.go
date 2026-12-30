@@ -22,7 +22,7 @@ import (
 
 	"github.com/gogpu/naga/ir"
 
-	"github.com/ironpark/ggfx/internal/shader"
+	"github.com/ggstaxx/ggfx/internal/shader"
 )
 
 const uniformsTestShader = `

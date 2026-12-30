@@ -19,8 +19,8 @@ import (
 	"slices"
 	"sync/atomic"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/internal/recent"
 )
 
 type atlasRegion struct {

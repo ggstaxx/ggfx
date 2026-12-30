@@ -20,9 +20,9 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	t "github.com/ironpark/ggfx/internal/testing"
-	"github.com/ironpark/ggfx/vector"
+	"github.com/ggstaxx/ggfx"
+	t "github.com/ggstaxx/ggfx/internal/testing"
+	"github.com/ggstaxx/ggfx/vector"
 )
 
 func TestMain(m *testing.M) {

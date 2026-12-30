@@ -21,9 +21,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 const passthrough3DShader = `

@@ -22,9 +22,9 @@ import (
 	"math"
 	"weak"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/internal/tgsi"
-	"github.com/ironpark/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/tgsi"
+	"github.com/ggstaxx/ggfx/virgl/proto"
 )
 
 // Limits and word counts of the draw state. Each limit is an inclusive bound.

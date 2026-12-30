@@ -23,7 +23,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // powerTolerance is the largest difference of a channel in the cells of POW, EX2, and DIV, in 1/255.

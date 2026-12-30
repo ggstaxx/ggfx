@@ -19,9 +19,9 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/atlas"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/atlas"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // External images (DMA-BUF, IOSurface, D3D shared textures) are read-only: every draw and write

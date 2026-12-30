@@ -6,8 +6,8 @@ package shader_test
 import (
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/builtinshader"
-	"github.com/ironpark/ggfx/internal/shader"
+	"github.com/ggstaxx/ggfx/internal/builtinshader"
+	"github.com/ggstaxx/ggfx/internal/shader"
 )
 
 // The builtin unsafe shader reads only the projection matrix, so the regions

@@ -19,7 +19,7 @@ import (
 	"fmt"
 	"image"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // The words of BLIT. Word 0 holds the color mask in bits 0 to 3 and the linear filter in bit 8. Words 1

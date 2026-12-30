@@ -20,7 +20,7 @@ import (
 	"image/draw"
 	"sync"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // PixelFormat is the format of an image's pixels on the GPU.

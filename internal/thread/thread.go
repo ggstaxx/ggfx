@@ -23,8 +23,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/ironpark/ggfx/internal/debug"
-	"github.com/ironpark/ggfx/internal/pool"
+	"github.com/ggstaxx/ggfx/internal/debug"
+	"github.com/ggstaxx/ggfx/internal/pool"
 )
 
 // ErrThreadStopped is returned by Call and CallAsync when the thread has already stopped.

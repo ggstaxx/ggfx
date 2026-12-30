@@ -19,7 +19,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // copyUsage is the usage of each texture of the copy tests.

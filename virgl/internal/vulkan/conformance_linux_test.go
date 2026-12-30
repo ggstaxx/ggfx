@@ -20,8 +20,8 @@ import (
 	"errors"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/internal/gpu3dtest"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3dtest"
 )
 
 // newTestDevice opens a DeviceVulkan for a test. It uses the validation layer as the other tests of

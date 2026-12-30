@@ -22,8 +22,8 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/ironpark/ggfx/internal/recent"
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 func subImageRegistryContains(img *Image) bool {

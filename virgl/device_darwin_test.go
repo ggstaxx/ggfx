@@ -20,7 +20,7 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // TestDeviceDarwin opens the Metal device of the machine. A Mac that runs the test has one, so a

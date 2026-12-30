@@ -17,7 +17,7 @@ package graphicscommand
 import (
 	"context"
 
-	"github.com/ironpark/ggfx/internal/thread"
+	"github.com/ggstaxx/ggfx/internal/thread"
 )
 
 var theRenderThread thread.Thread = thread.NewNoopThread()

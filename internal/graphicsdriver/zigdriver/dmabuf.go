@@ -21,7 +21,7 @@ import (
 	"slices"
 	"unsafe"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 var (

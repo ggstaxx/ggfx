@@ -17,7 +17,7 @@ package graphicsdriver_test
 import (
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 type stubGLPresenter struct{}

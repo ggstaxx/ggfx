@@ -17,7 +17,7 @@ package directx
 import (
 	"unsafe"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // vertexStage11 is the vertex shader and the input layout that every shader with one texture count

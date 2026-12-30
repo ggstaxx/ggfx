@@ -21,7 +21,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // instanceVertexSource moves the corner of LOC0 by the offset of LOC1 and passes the color of LOC2 on.

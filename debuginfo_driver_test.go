@@ -5,8 +5,8 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/host"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/host"
 )
 
 // The native Metal driver's own count of an image's textures agrees with what ggfx counts for

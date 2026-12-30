@@ -21,7 +21,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ironpark/ggfx"
+	"github.com/ggstaxx/ggfx"
 )
 
 // Concurrent draws into the same cached sub-image (which shares one *ggfx.Image) must not race

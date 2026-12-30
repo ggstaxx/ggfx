@@ -27,9 +27,9 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/ironpark/ggfx/internal/cocoa"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/metal/mtl"
+	"github.com/ggstaxx/ggfx/internal/cocoa"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/metal/mtl"
 )
 
 // ErrInvalidArgument indicates that a Metal driver entry point received an invalid argument.

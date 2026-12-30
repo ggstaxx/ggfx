@@ -15,8 +15,8 @@
 package virgl
 
 import (
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/vtest"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/vtest"
 )
 
 // resourceView is the set of resources that one decoder may reach. The decoders of a family share one

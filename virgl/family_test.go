@@ -18,7 +18,7 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/proto"
 )
 
 // Limits of one decoder, as the tests of the family use them. A decoder holds 8192 objects, 1024

@@ -17,9 +17,9 @@
 package rendertest_test
 
 import (
-	"github.com/ironpark/ggfx/host"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/opengl"
-	etesting "github.com/ironpark/ggfx/internal/testing"
+	"github.com/ggstaxx/ggfx/host"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/opengl"
+	etesting "github.com/ggstaxx/ggfx/internal/testing"
 )
 
 // OpenGL draws in Mesa's surfaceless EGL context, which a system without Mesa lacks.

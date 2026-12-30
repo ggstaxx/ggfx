@@ -17,8 +17,8 @@ package fakedriver_test
 import (
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver/drivertest"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/remote/fakedriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/drivertest"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/remote/fakedriver"
 )
 
 func TestDriverConformance(t *testing.T) {

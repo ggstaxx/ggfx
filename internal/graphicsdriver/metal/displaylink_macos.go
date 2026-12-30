@@ -23,8 +23,8 @@ import (
 	"github.com/ebitengine/purego"
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/ironpark/ggfx/internal/cocoa"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/metal/ca"
+	"github.com/ggstaxx/ggfx/internal/cocoa"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/metal/ca"
 )
 
 func (v *view) initDisplayLink() error {

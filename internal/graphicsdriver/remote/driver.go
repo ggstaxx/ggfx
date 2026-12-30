@@ -23,10 +23,10 @@ import (
 	"slices"
 	"sync"
 
-	"github.com/ironpark/ggfx/internal/color"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx/internal/color"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/recent"
 )
 
 // Transport carries batches to the viewer. Its methods are called on the render thread, one at a

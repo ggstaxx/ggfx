@@ -18,7 +18,7 @@ import (
 	"math/bits"
 	"sync"
 
-	"github.com/ironpark/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx/internal/recent"
 )
 
 // ManagedBytes is a managed byte slice value (a single slice header backed by the upload byte pool).

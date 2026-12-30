@@ -21,8 +21,8 @@ import (
 	"image/color"
 	"sync/atomic"
 
-	"github.com/ironpark/ggfx/internal/atlas"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/atlas"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // Surface is a presentation target: a window's layer or swap chain, or its OpenGL context.

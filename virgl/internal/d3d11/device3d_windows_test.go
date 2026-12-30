@@ -18,7 +18,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // newTestDevice3D returns a WARP device and closes it at the end of the test. Each Windows has WARP, so a

@@ -17,7 +17,7 @@
 
 package directx
 
-import "github.com/ironpark/ggfx/internal/recent"
+import "github.com/ggstaxx/ggfx/internal/recent"
 
 const (
 	minStagingTextureBytes = 64 * 1024

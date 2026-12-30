@@ -19,7 +19,7 @@ import (
 	"image/color"
 	"time"
 
-	"github.com/ironpark/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphics"
 )
 
 // Optional capabilities implemented by Graphics drivers.

@@ -17,8 +17,8 @@ package d3d11
 import (
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/internal/gpu3dtest"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3dtest"
 )
 
 // TestDevice3DConformance runs the conformance tests of gpu3d on WARP devices. The Metal device runs the

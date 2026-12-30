@@ -32,8 +32,8 @@ import (
 
 	"golang.org/x/sys/windows"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/host"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/host"
 )
 
 // Minimal self-contained Direct3D 11 producer bindings so Windows CI exercises real shared

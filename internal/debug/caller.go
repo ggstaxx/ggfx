@@ -33,7 +33,7 @@ var (
 // FirstCaller returns the file and line number of the first caller outside of ggfx.
 func FirstCaller() (file string, line int, callerType CallerType) {
 	ebitengineFileDirOnce.Do(func() {
-		pkg, err := build.Default.Import("github.com/ironpark/ggfx", "", build.FindOnly)
+		pkg, err := build.Default.Import("github.com/ggstaxx/ggfx", "", build.FindOnly)
 		if err != nil {
 			return
 		}

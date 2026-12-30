@@ -18,8 +18,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/proto"
-	"github.com/ironpark/ggfx/virgl/vtest"
+	"github.com/ggstaxx/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/vtest"
 )
 
 // oneBlock returns the layout of a format with blocks of one texel and the given bytes per block.

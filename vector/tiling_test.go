@@ -21,8 +21,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/vector"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/vector"
 )
 
 // oracleOp represents a segment recorded for the independent CPU winding oracle.

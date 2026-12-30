@@ -19,7 +19,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // depthClearHLSL is the program of a depth and stencil clear. The vertex stage makes one triangle from

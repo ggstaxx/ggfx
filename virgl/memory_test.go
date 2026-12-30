@@ -20,8 +20,8 @@ import (
 	"testing"
 	"weak"
 
-	"github.com/ironpark/ggfx/virgl/internal/tgsi"
-	"github.com/ironpark/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/internal/tgsi"
+	"github.com/ggstaxx/ggfx/virgl/proto"
 )
 
 // paddedText returns text with empty lines before its last line, so that the text and its zero byte have

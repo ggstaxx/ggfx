@@ -20,7 +20,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // testDeviceOptions are the options of the device of the tests: the default Vulkan device. The option WARP

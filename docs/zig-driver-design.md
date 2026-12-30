@@ -254,8 +254,8 @@ A program that loads the library from a file (`ggfxnoembed`, `GGFX_DRIVER_LIB`, 
 
 ```sh
 go build -tags ggfxzig,ggfxnoembed -ldflags "\
-  -X github.com/ironpark/ggfx/internal/graphicsdriver/zigdriver.LibraryPath=lib/libggfx_driver.so \
-  -X github.com/ironpark/ggfx/internal/graphicsdriver/zigdriver.LibrarySHA256=$(sha256sum lib/libggfx_driver.so | cut -d' ' -f1)"
+  -X github.com/ggstaxx/ggfx/internal/graphicsdriver/zigdriver.LibraryPath=lib/libggfx_driver.so \
+  -X github.com/ggstaxx/ggfx/internal/graphicsdriver/zigdriver.LibrarySHA256=$(sha256sum lib/libggfx_driver.so | cut -d' ' -f1)"
 ```
 
 Without a linked pin, `GGFX_DRIVER_LIB_SHA256` sets one; the linked pin always wins, so the environment cannot replace it. With a pin:
@@ -290,14 +290,14 @@ With `ggfxnoembed`, the path can be fixed when the program is linked instead of 
 
 ```sh
 go build -tags ggfxzig,ggfxnoembed \
-  -ldflags "-X github.com/ironpark/ggfx/internal/graphicsdriver/zigdriver.LibraryPath=lib/libggfx_driver.so"
+  -ldflags "-X github.com/ggstaxx/ggfx/internal/graphicsdriver/zigdriver.LibraryPath=lib/libggfx_driver.so"
 ```
 
 > **Packaging note**: Embedding suits development and unsigned tools. A signed production build should use `ggfxnoembed` and ship the library in its bundle: loading a library written to the cache directory is refused under macOS's Hardened Runtime library validation and can draw Windows Defender false positives.
 
 ### Releasing
 
-The `Release` workflow (`.github/workflows/release.yml`) is started by hand with a version. It builds the libraries for every platform from the commit it runs on, commits them on top of that commit, tags the result and publishes a GitHub release with the libraries attached. The commit with the libraries is reachable from the tag only, so `main` carries no binaries while `go get github.com/ironpark/ggfx@<version>` has them.
+The `Release` workflow (`.github/workflows/release.yml`) is started by hand with a version. It builds the libraries for every platform from the commit it runs on, commits them on top of that commit, tags the result and publishes a GitHub release with the libraries attached. The commit with the libraries is reachable from the tag only, so `main` carries no binaries while `go get github.com/ggstaxx/ggfx@<version>` has them.
 
 Verify `ggfx_abi_version() == GGFX_DRIVER_ABI_VERSION` immediately after loading; fail cleanly with a clear error (or fall back to a Go driver when configured) on mismatch.
 

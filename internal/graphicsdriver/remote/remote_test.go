@@ -29,12 +29,12 @@ import (
 
 	"github.com/gogpu/naga/ir"
 
-	"github.com/ironpark/ggfx/internal/builtinshader"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/remote/fakedriver"
-	"github.com/ironpark/ggfx/internal/recent"
-	"github.com/ironpark/ggfx/internal/shader"
+	"github.com/ggstaxx/ggfx/internal/builtinshader"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/remote/fakedriver"
+	"github.com/ggstaxx/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx/internal/shader"
 )
 
 const screenW, screenH = 203, 117

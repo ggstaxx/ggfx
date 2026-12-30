@@ -20,8 +20,8 @@ import (
 	"bytes"
 	"io"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/vtest"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/vtest"
 )
 
 // serveClient serves the client messages on a new decoder of d and drops the replies. Serve closes the

@@ -22,10 +22,10 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/internal/builtinshader"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/internal/builtinshader"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 // The tests of the API of ggfx for NV12 images are here, and not with the rest of its tests,

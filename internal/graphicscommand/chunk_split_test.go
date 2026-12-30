@@ -21,9 +21,9 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/debug"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/debug"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // chunkCaptureDriver records every SetVertices, SetQuadInstances, DrawTriangles, and DrawQuads

@@ -18,7 +18,7 @@ import (
 	"syscall/js"
 	"unsafe"
 
-	"github.com/ironpark/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx/internal/recent"
 )
 
 var (

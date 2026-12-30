@@ -17,9 +17,9 @@ package opengl
 import (
 	"fmt"
 
-	"github.com/ironpark/ggfx/internal/color"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/opengl/gl"
+	"github.com/ggstaxx/ggfx/internal/color"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/opengl/gl"
 )
 
 // NewGraphics creates an implementation of graphicsdriver.Graphics for OpenGL.

@@ -20,8 +20,8 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/host"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/host"
 )
 
 // Compile-time assertions freezing the exact exported Phase 4 & Phase 5 Go API signatures.

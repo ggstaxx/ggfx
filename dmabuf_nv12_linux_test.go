@@ -28,9 +28,9 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/host"
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/host"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 // These tests import real NV12 DMA-BUFs, which the test makes from its own memory with udmabuf.

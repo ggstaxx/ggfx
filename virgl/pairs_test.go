@@ -23,9 +23,9 @@ import (
 
 	"github.com/gogpu/naga/ir"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/internal/tgsi"
-	"github.com/ironpark/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/tgsi"
+	"github.com/ggstaxx/ggfx/virgl/proto"
 )
 
 // verifyPairCache compares the count of bytes with the texts, and it verifies both limits.

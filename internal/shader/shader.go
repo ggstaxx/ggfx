@@ -30,8 +30,8 @@ import (
 	"github.com/gogpu/naga/valid"
 	"github.com/gogpu/naga/wgsl"
 
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // InternalUniformBinding is where the prelude's uniform block is bound.

@@ -17,7 +17,7 @@ package host
 import (
 	"slices"
 
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 // VulkanDRMInfo describes the Linux Vulkan device's DRM render node and

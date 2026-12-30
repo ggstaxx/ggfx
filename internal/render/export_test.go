@@ -19,7 +19,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 const (

@@ -22,8 +22,8 @@ import (
 	"math/rand"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/internal/trig"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/internal/trig"
 )
 
 func TestGeoMInit(t *testing.T) {

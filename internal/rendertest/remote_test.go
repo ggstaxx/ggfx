@@ -34,10 +34,10 @@ import (
 	"path/filepath"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/host"
-	"github.com/ironpark/ggfx/remote"
-	"github.com/ironpark/ggfx/vector"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/host"
+	"github.com/ggstaxx/ggfx/remote"
+	"github.com/ggstaxx/ggfx/vector"
 )
 
 // The child process of TestRemoteReplayMatchesNative draws through the remote driver and writes

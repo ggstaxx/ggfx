@@ -18,7 +18,7 @@ import (
 	"fmt"
 	"math"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // Word count of CLEAR, and its buffer bits.

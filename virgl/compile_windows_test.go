@@ -22,8 +22,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/d3d11"
-	"github.com/ironpark/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/internal/d3d11"
+	"github.com/ggstaxx/ggfx/virgl/proto"
 )
 
 // TestDeviceDecoderCompileOption verifies that NewDeviceDecoder passes the option Compile to its device.

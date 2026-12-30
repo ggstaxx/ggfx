@@ -24,7 +24,7 @@ import (
 	"github.com/gogpu/naga/msl"
 	"github.com/gogpu/naga/spirv"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 var _ graphicsdriver.ShaderSource = (*Program)(nil)

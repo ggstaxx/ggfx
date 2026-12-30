@@ -21,9 +21,9 @@ import (
 	"slices"
 	"sync/atomic"
 
-	"github.com/ironpark/ggfx/internal/debug"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/debug"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // Image represents an image that is implemented with OpenGL.

@@ -17,7 +17,7 @@
 package virgl
 
 import (
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // openDevice reports that this system has no Direct3D 11.

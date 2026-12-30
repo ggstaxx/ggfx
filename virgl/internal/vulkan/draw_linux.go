@@ -24,7 +24,7 @@ import (
 	"slices"
 	"unsafe"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // maxVertexSlots is the number of vertex buffer indexes. Attribute.Buffer is below it.

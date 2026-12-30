@@ -1,6 +1,6 @@
 # Notice
 
-The module `github.com/ironpark/ggfx/virgl` bundles the following third-party material. The licenses are reproduced below.
+The module `github.com/ggstaxx/ggfx/virgl` bundles the following third-party material. The licenses are reproduced below.
 
 ## Mesa
 

@@ -22,8 +22,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/proto"
 )
 
 // pixelCenter returns the clip coordinates of the center of the pixel (x, y) in a target of 8 x 8 pixels.

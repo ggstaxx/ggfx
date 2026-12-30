@@ -802,7 +802,7 @@ func libFileNameFor(goos string) string {
 // LibraryPath is a driver library path fixed when the program is linked:
 //
 //	go build -tags ggfxzig,ggfxnoembed \
-//	  -ldflags "-X github.com/ironpark/ggfx/internal/graphicsdriver/zigdriver.LibraryPath=lib/libggfx_driver.so"
+//	  -ldflags "-X github.com/ggstaxx/ggfx/internal/graphicsdriver/zigdriver.LibraryPath=lib/libggfx_driver.so"
 //
 // A relative path is taken from the directory of the executable, so a program can ship the
 // library beside itself wherever it is installed. GGFX_DRIVER_LIB overrides it.
@@ -812,7 +812,7 @@ var LibraryPath string
 // program is linked:
 //
 //	go build -tags ggfxzig,ggfxnoembed \
-//	  -ldflags "-X github.com/ironpark/ggfx/internal/graphicsdriver/zigdriver.LibrarySHA256=<sha256sum of the library>"
+//	  -ldflags "-X github.com/ggstaxx/ggfx/internal/graphicsdriver/zigdriver.LibrarySHA256=<sha256sum of the library>"
 //
 // When a pin is set, every library loaded from a file — GGFX_DRIVER_LIB, [LibraryPath] or the
 // search — is read and hashed before it is opened, and one whose digest differs is never

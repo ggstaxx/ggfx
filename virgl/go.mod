@@ -1,4 +1,4 @@
-module github.com/ironpark/ggfx/virgl
+module github.com/ggstaxx/ggfx/virgl
 
 go 1.27.0
 

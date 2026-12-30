@@ -24,7 +24,7 @@ import (
 
 	"github.com/gogpu/naga/ir"
 
-	"github.com/ironpark/ggfx/virgl/internal/tgsi"
+	"github.com/ggstaxx/ggfx/virgl/internal/tgsi"
 )
 
 // Paths of the limited recordings that the shader tests replay.

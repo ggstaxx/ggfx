@@ -15,8 +15,8 @@
 package virgl
 
 import (
-	"github.com/ironpark/ggfx/virgl/internal/d3d11"
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/d3d11"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // openDevice opens the Direct3D 11 device of the options.

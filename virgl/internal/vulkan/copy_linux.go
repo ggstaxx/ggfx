@@ -29,7 +29,7 @@ import (
 	"github.com/gogpu/naga/valid"
 	"github.com/gogpu/naga/wgsl"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // copyWGSL is the program of a texture copy with a flip or a swap of the R and B bytes. The vertex

@@ -15,7 +15,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/ironpark/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphics"
 )
 
 var updateGolden = flag.Bool("update", false, "regenerate the zig/tests/golden/batch_*.bin files")

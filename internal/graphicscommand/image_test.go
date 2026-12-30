@@ -20,13 +20,13 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/builtinshader"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicscommand"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/render"
-	"github.com/ironpark/ggfx/internal/shader"
-	etesting "github.com/ironpark/ggfx/internal/testing"
+	"github.com/ggstaxx/ggfx/internal/builtinshader"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicscommand"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx/internal/shader"
+	etesting "github.com/ggstaxx/ggfx/internal/testing"
 )
 
 var nearestFilterShader *graphicscommand.Shader

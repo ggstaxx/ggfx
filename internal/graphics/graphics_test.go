@@ -17,7 +17,7 @@ package graphics_test
 import (
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphics"
 )
 
 func TestInternalImageSize(t *testing.T) {

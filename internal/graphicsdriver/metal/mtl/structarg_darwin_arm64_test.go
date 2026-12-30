@@ -17,7 +17,7 @@ package mtl_test
 import (
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver/metal/mtl"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/metal/mtl"
 )
 
 // Setting the viewport and the scissor rectangle, done for every draw, allocates nothing.

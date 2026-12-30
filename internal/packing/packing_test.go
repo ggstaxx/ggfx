@@ -18,7 +18,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/packing"
+	"github.com/ggstaxx/ggfx/internal/packing"
 )
 
 func TestPage(t *testing.T) {

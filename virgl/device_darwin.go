@@ -18,8 +18,8 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/internal/metal"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/metal"
 )
 
 // openDevice opens the default Metal device of the system. macOS has no software adapter that the

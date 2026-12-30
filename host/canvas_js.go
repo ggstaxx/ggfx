@@ -17,7 +17,7 @@ package host
 import (
 	"syscall/js"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // Canvas is the browser's canvas element, the target of the WebGL surface. The browser has one

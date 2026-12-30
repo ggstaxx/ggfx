@@ -17,7 +17,7 @@ package virgl
 import (
 	"fmt"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // MaxCompileTextBytes is the largest shader text of one stage, 256 KiB. A device refuses a pipeline with a

@@ -19,8 +19,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/proto"
-	"github.com/ironpark/ggfx/virgl/vtest"
+	"github.com/ggstaxx/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/vtest"
 )
 
 // Paths of the copy recordings. The replay tests on Windows use them too.

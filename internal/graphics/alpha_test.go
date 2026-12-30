@@ -18,7 +18,7 @@ import (
 	"bytes"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphics"
 )
 
 func TestExpandAlpha(t *testing.T) {

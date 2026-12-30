@@ -6,8 +6,8 @@ import (
 	"slices"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/color"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/metal/mtl"
+	"github.com/ggstaxx/ggfx/internal/color"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/metal/mtl"
 )
 
 func TestSwapChainHookCanCallSetOpaqueWithoutDeadlock(t *testing.T) {

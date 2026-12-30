@@ -17,8 +17,8 @@ package atlas
 import (
 	"errors"
 
-	"github.com/ironpark/ggfx/internal/graphicscommand"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicscommand"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 // NewExternalDMABufImage imports a Linux DMA-BUF into an isolated, unmanaged,

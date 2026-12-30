@@ -66,10 +66,10 @@ package host
 import (
 	"fmt"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/internal/bridge"
-	ecolor "github.com/ironpark/ggfx/internal/color"
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/internal/bridge"
+	ecolor "github.com/ggstaxx/ggfx/internal/color"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 // Options are what [Init] is given.

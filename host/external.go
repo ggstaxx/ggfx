@@ -17,7 +17,7 @@ package host
 import (
 	"slices"
 
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 // IOSurfaceInfo describes the active macOS Metal driver's external IOSurface import

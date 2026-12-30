@@ -22,7 +22,7 @@ import (
 	"sync"
 	"testing"
 
-	"github.com/ironpark/ggfx"
+	"github.com/ggstaxx/ggfx"
 )
 
 const staleSubImagePanic = "sub-image is used after SetOrigin"

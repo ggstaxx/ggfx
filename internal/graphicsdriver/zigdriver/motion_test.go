@@ -27,7 +27,7 @@ import (
 
 	"github.com/ebitengine/purego"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 func testMotionLayers() []graphicsdriver.MotionLayer {

@@ -19,7 +19,7 @@ package zigdriver
 import (
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
 
 func newGoBenchDriver(*testing.B) (graphicsdriver.Graphics, bool) {

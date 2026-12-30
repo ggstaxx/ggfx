@@ -18,7 +18,7 @@ import (
 	"image"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphics"
 )
 
 func TestTouchedSet(t *testing.T) {

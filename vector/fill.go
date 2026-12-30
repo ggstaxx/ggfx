@@ -22,11 +22,11 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/internal/bridge"
-	"github.com/ironpark/ggfx/internal/pool"
-	"github.com/ironpark/ggfx/internal/recent"
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/internal/bridge"
+	"github.com/ggstaxx/ggfx/internal/pool"
+	"github.com/ggstaxx/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 // FillRule is the rule whether an overlapped region is rendered or not.

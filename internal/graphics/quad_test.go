@@ -18,7 +18,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphics"
 )
 
 func TestQuadInstanceMatchesExpandedVerticesBitForBit(t *testing.T) {

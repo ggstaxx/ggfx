@@ -20,7 +20,7 @@ import (
 	"image/color"
 	"testing"
 
-	"github.com/ironpark/ggfx/host"
+	"github.com/ggstaxx/ggfx/host"
 )
 
 // TestNoGPUDevice checks that an app drawing through the remote driver never makes a device or

@@ -20,9 +20,9 @@ import (
 	"slices"
 	"sync/atomic"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/internal/recent"
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 // The stencil cache keeps the stencil buffers of the paths filled across flushes and frames, so

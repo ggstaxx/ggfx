@@ -24,12 +24,12 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"github.com/ironpark/ggfx/internal/debug"
-	"github.com/ironpark/ggfx/internal/graphics"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/recent"
-	shaderir "github.com/ironpark/ggfx/internal/shader"
-	"github.com/ironpark/ggfx/internal/thread"
+	"github.com/ggstaxx/ggfx/internal/debug"
+	"github.com/ggstaxx/ggfx/internal/graphics"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/recent"
+	shaderir "github.com/ggstaxx/ggfx/internal/shader"
+	"github.com/ggstaxx/ggfx/internal/thread"
 )
 
 const (

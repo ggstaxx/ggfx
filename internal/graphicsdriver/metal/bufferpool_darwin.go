@@ -19,7 +19,7 @@ import (
 	"math/bits"
 	"slices"
 
-	"github.com/ironpark/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx/internal/recent"
 )
 
 const (

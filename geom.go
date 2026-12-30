@@ -17,7 +17,7 @@ package ggfx
 import (
 	"fmt"
 
-	"github.com/ironpark/ggfx/internal/trig"
+	"github.com/ggstaxx/ggfx/internal/trig"
 )
 
 // GeoMDim is a dimension of a GeoM.

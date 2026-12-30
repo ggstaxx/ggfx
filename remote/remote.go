@@ -53,12 +53,12 @@ import (
 	"sync"
 	"weak"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/internal/atlas"
-	"github.com/ironpark/ggfx/internal/bridge"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	rd "github.com/ironpark/ggfx/internal/graphicsdriver/remote"
-	"github.com/ironpark/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/internal/atlas"
+	"github.com/ggstaxx/ggfx/internal/bridge"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	rd "github.com/ggstaxx/ggfx/internal/graphicsdriver/remote"
+	"github.com/ggstaxx/ggfx/internal/render"
 )
 
 // Version is the version of the wire format.

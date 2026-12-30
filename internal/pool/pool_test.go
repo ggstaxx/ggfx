@@ -17,7 +17,7 @@ package pool_test
 import (
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/pool"
+	"github.com/ggstaxx/ggfx/internal/pool"
 )
 
 func TestPoolNew(t *testing.T) {

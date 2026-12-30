@@ -21,7 +21,7 @@ import (
 	"fmt"
 	"image"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
 )
 
 // copyMSL is the program of a texture copy with a flip or a swap of the R and B bytes. The vertex

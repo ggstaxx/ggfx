@@ -26,7 +26,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/ironpark/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/proto"
 )
 
 // maxRefusedAlloc is the most that one refused message may allocate.

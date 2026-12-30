@@ -19,8 +19,8 @@ import (
 	"math/rand/v2"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/vector"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/vector"
 )
 
 // benchmarkFill fills paths small paths, and a large one every largeEvery iterations if it is

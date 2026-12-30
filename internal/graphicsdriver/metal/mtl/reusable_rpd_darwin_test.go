@@ -21,7 +21,7 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/ironpark/ggfx/internal/cocoa"
+	"github.com/ggstaxx/ggfx/internal/cocoa"
 )
 
 var (

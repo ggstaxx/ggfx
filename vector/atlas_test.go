@@ -20,8 +20,8 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/vector"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/vector"
 )
 
 func rectPaths(rects ...image.Rectangle) ([]*vector.Path, []image.Rectangle) {

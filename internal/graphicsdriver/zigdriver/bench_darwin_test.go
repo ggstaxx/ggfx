@@ -19,9 +19,9 @@ package zigdriver
 import (
 	"testing"
 
-	"github.com/ironpark/ggfx/internal/color"
-	"github.com/ironpark/ggfx/internal/graphicsdriver"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/metal"
+	"github.com/ggstaxx/ggfx/internal/color"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/metal"
 )
 
 func newGoBenchDriver(b *testing.B) (graphicsdriver.Graphics, bool) {

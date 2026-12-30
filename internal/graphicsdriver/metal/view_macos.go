@@ -22,9 +22,9 @@ import (
 
 	"github.com/ebitengine/purego/objc"
 
-	"github.com/ironpark/ggfx/internal/cocoa"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/metal/ca"
-	"github.com/ironpark/ggfx/internal/graphicsdriver/metal/mtl"
+	"github.com/ggstaxx/ggfx/internal/cocoa"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/metal/ca"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/metal/mtl"
 )
 
 // setNSView makes the layer the layer of nsView, which renders it and nothing else. It is called

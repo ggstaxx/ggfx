@@ -24,8 +24,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/vtest"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/vtest"
 )
 
 // TestSharedTransferLimit checks that a texture read and a vtest transfer share the limit of 64 MiB. A

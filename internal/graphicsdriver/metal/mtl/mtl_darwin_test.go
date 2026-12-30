@@ -27,7 +27,7 @@ import (
 
 	"golang.org/x/image/math/f32"
 
-	"github.com/ironpark/ggfx/internal/graphicsdriver/metal/mtl"
+	"github.com/ggstaxx/ggfx/internal/graphicsdriver/metal/mtl"
 )
 
 func Disabled_TestRenderTriangle(t *testing.T) {

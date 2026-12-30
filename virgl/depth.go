@@ -19,8 +19,8 @@ import (
 	"fmt"
 	"image"
 
-	"github.com/ironpark/ggfx/virgl/internal/gpu3d"
-	"github.com/ironpark/ggfx/virgl/proto"
+	"github.com/ggstaxx/ggfx/virgl/internal/gpu3d"
+	"github.com/ggstaxx/ggfx/virgl/proto"
 )
 
 // stencilRefBits is the bits of the SET_STENCIL_REF word: the front reference in bits 0 to 7 and the

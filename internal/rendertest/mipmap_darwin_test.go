@@ -19,8 +19,8 @@ import (
 	"runtime"
 	"testing"
 
-	"github.com/ironpark/ggfx"
-	"github.com/ironpark/ggfx/internal/recent"
+	"github.com/ggstaxx/ggfx"
+	"github.com/ggstaxx/ggfx/internal/recent"
 )
 
 // atlasImages counts the images on atlas pages and the isolated ones.

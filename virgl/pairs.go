@@ -18,7 +18,7 @@ import (
 	"fmt"
 	"weak"
 
-	"github.com/ironpark/ggfx/virgl/internal/tgsi"
+	"github.com/ggstaxx/ggfx/virgl/internal/tgsi"
 )
 
 // Limits of the translated shader pairs. Each value is an inclusive bound. One pair has at most

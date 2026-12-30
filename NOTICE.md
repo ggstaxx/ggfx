@@ -1,6 +1,23 @@
 # Notice
 
-Ebitengine bundles the following third-party libraries. Their licenses are reproduced below.
+## Ebitengine
+
+https://github.com/hajimehoshi/ebiten
+
+ggfx includes code derived from Ebitengine at tag `v2.10.2` (commit
+`221aa13ad037b558416c5b8db12c0b6142d70538`), licensed under the Apache License,
+Version 2.0 (see `LICENSE`).
+
+```
+Copyright Hajime Hoshi
+Copyright The Ebiten Authors
+Copyright The Ebitengine Authors
+```
+
+---
+
+ggfx also retains notices for third-party libraries bundled from Ebitengine.
+Their licenses are reproduced below.
 
 ## GLFW
 

@@ -1,7 +1,7 @@
 # Fork notice
 
 ggfx is a fork of [Ebitengine](https://github.com/hajimehoshi/ebiten),
-made to become the rendering and windowing runtime of
+made to become the GPU rendering runtime of
 [ggui](https://github.com/ironpark/ggui). It is not a general-purpose game
 engine, and it no longer follows Ebitengine: no release is tracked and no
 commit is cherry-picked. See "Upstream" below.
@@ -44,13 +44,17 @@ shader contract. What changed for the drivers:
 - The built-in, vector stencil and test shaders are rewritten in
   WGSL. The texel unit (`//kage:unit texels`) is gone; all positions are
   pixels.
-- `vector/stencilshader.go` and `stencilbuffer.go` changed with it.
+- `vector/stencilshader.go` changed with it (`stencilbuffer.go` was later removed
+  with the deprecated `FillRule`/`AntiAlias` draw options).
 
 ## What was removed and why
 
-ggui targets desktop and the browser and uses a small part of the engine: images and
-shaders, `text/v2`, `vector`, `exp/textinput`, `inpututil`, input, cursor,
-monitor and window APIs. Everything outside that was dropped.
+The initial fork pass targeted desktop and the browser and dropped everything
+outside the GPU pipeline, `vector`, `text/v2`, `exp/textinput`, and windowing.
+The window system, gamepads, SVG rasterizer, and `text/v2` later moved out to
+their own repositories (`ggwd`, `ggip`, `svgx`, and `ggui`), leaving ggfx as a
+standalone GPU renderer (`ggfx`, `host`, `vector`, `remote`) alongside the
+separate `virgl` module. Everything dropped from upstream:
 
 - The polling input API: `input.go`'s key, mouse, touch and gamepad state
   functions, `DroppedFiles`, `inpututil` and `internal/inputstate`. Input
@@ -99,8 +103,10 @@ monitor and window APIs. Everything outside that was dropped.
   `RunOptions.ScreenTransparent`. Transparency is a property of a surface, so
   it is passed to `NewSurface` and the window's own `Transparent` option
   decides it. Metal sets the layer's opacity from it as it always did, OpenGL
-  ignores it because the GLFW framebuffer hint decides it, and DirectX returns
-  an error rather than silently presenting an opaque window. `NewWindow` no
+  ignores it because the GLFW framebuffer hint decides it, and DirectX rejects
+  `NewSurface(..., true)` (while DirectComposition surfaces support
+  premultiplied-alpha compositing through `host.Surface.SetOpaque(false)`).
+  `NewWindow` no
   longer cross-checks a process-wide knob against a per-window one, and
   `IsScreenTransparentAvailable`, which nothing called, is gone.
   `RunOptions.ScreenTransparent` survives for the browser, which has one
@@ -164,10 +170,13 @@ monitor and window APIs. Everything outside that was dropped.
 - Test fonts and images that lived under `examples/resources` moved to
   `internal/testresources`.
 
-Retained platforms: macOS (Metal, OpenGL), Windows (DirectX, OpenGL),
-Linux and the BSDs (OpenGL through glfw; cgo required), and the browser
-(WebGL through `js`/`wasm`). Only macOS was built and tested in the fork
-pass; Windows and wasm were cross-compiled; Linux and BSD were not built.
+Retained and current platforms: macOS (`arm64`, `amd64`: Metal, OpenGL),
+Windows (`amd64`, `arm64`, `386`: DirectX 11/12, OpenGL), Linux (`amd64`,
+`arm64`, `386`: OpenGL, plus Vulkan 1.3 on `amd64`/`arm64` via the native Zig
+driver), FreeBSD/NetBSD/OpenBSD (OpenGL), and the browser (`js`/`wasm`:
+WebGL 2). No `cgo` is required on any platform; native graphics libraries are
+loaded dynamically through `purego`. CI builds and runs tests on macOS,
+Windows, and Linux, and cross-builds FreeBSD and `js`/`wasm`.
 
 ## Upstream
 
@@ -267,8 +276,8 @@ with no `reflect` dependency). The atlas's built-in shaders compile at their
 first use rather than in package init.
 
 A Metal surface is made for an NSView rather than an NSWindow, and the driver asks nothing of the
-view's window: the window system tells the surface whether the window is in a live resize or
-fullscreen, with `host.Surface.SetWindowState` before each frame, and the frame's `Begin` takes it
+view's window: the window system tells the surface whether the window is in a live resize,
+fullscreen, or hidden, with `host.Surface.SetWindowState` before each frame, and the frame's `Begin` takes it
 where it used to ask AppKit. The view becomes the layer's alone; GLFW's windows pass their content
 view.
 
@@ -295,8 +304,9 @@ the calls made on every draw (`internal/cocoa/msgsend_darwin.go` and
 `mtl/structarg_darwin_arm64.go`), instead of
 `objc.ID.Send`, which boxes its arguments and dispatches through reflection
 at several allocations per call. On arm64 the struct arguments of
-`setViewport:` and `setScissorRect:` are passed by reference; amd64 passes
-them on the stack, so it keeps `Send` for those two. The driver also tracks
+`setViewport:`, `setScissorRect:`, and `copyFromBuffer:...` are passed by
+reference; amd64 passes them on the stack, so `mtl/structarg_darwin_amd64.go`
+keeps `objc.ID.Send` for those calls. The driver also tracks
 the state set on the current render command encoder and sets only what
 changed, so the pipeline is set once per command rather than once per region.
 
@@ -332,6 +342,37 @@ A destination-alpha blend factor reads 1 on an alpha target, which has no alpha 
 `BlendDestinationOver`, `BlendSourceIn`, `BlendSourceOut`, the atop blends and `BlendXor` differ
 from an RGBA image's alpha there; source-over, copy, clear, lighter and destination-in/out agree.
 
+## Major additions beyond Ebitengine
+
+Since diverging from Ebitengine, ggfx has added capabilities that have no
+upstream equivalent:
+
+- **Native Zig driver (`zig/`)**: a second graphics driver written in Zig
+  (Metal on macOS, DirectX 12 on Windows, Vulkan 1.3 on Linux `amd64`/`arm64`),
+  loaded through a versioned pure-Go C ABI (`zigdriver`, ABI v3) without `cgo`.
+  Built with `-tags ggfxzig` (embedded prebuilt library) or
+  `-tags ggfxzig,ggfxnoembed` (external library). See `docs/zig-driver-design.md`.
+- **3D rendering**: `DrawTriangles3D` with 32-bit float depth buffers, depth
+  testing/comparison/writes, face culling, and 3D WGSL shaders (`docs/shaders.md`).
+- **Zero-copy external GPU textures & NV12**: read-only `*ggfx.Image` imports
+  from macOS `IOSurface` (`NewExternalIOSurfaceImage`), Windows Direct3D
+  shared textures (`NewExternalD3DTextureImage`), and Linux `DMA-BUF`
+  (`NewExternalDMABufImage`), including single-pass WGSL conversion for NV12
+  (YUV 4:2:0 semi-planar) surfaces with `YUVMatrix`/`YUVRange` support across
+  Go/Zig Metal, Go D3D11/D3D12, Zig DX12, and Zig Vulkan.
+- **DirectComposition compositing and underlay visuals (Windows)**: per-surface
+  DirectComposition swap chains, `SetOpaque`, `SyncNextPresent` commit
+  synchronization, and host-owned underlay visuals (`SetUnderlayVisualBounds`,
+  `SetUnderlayVisualBackground` with commit-atomic opaque solid-color sibling
+  visuals, and `RemoveUnderlayVisual`) across Go D3D11, Go D3D12, and Zig DX12.
+- **Instanced quads and motion layers**: `DrawQuadInstances` and native
+  compositor motion layers (`host.Surface.SetMotionLayers`, resident motion
+  sprites) for high-frame-rate UI animations.
+- **Separate `virgl` module (`virgl/`)**: an independent Go module (with no
+  dependency on the root `ggfx` module) that decodes virgl/TGSI 3D command
+  streams, translates TGSI shaders through WGSL to HLSL/MSL/SPIR-V, and runs
+  them on Direct3D 11, Metal, and Vulkan 1.3.
+
 ## Not done yet
 
 - Alpha-only images are native on Go and Zig Metal, OpenGL 3.3+/ES 3.0+ (`GL_R8`
@@ -348,21 +389,15 @@ from an RGBA image's alpha there; source-over, copy, clear, lighter and destinat
   DirectX 12 through WARP, Linux OpenGL through Mesa's surfaceless EGL, and Linux Zig Vulkan
   through Mesa's `lavapipe` (plus embedded `-tags ggfxzig` builds on all three OSes). WebGL is
   cross-built only, the harness having no browser context for it.
-- On Apple's software OpenGL renderer the batched vector fill does not match the unbatched one
-  pixel for pixel (`TestFillPathBatchingIsExact`, `TestFillPathBatchingWithGeneratedPaths`,
-  `TestFillPathBatchingAlternatingRulesAndAA`), with antialiasing and without: the soundness
-  argument under "Draw call cost" leans on how a GPU rasterizes, which that renderer does
-  differently. CI skips those tests there.
-- Apple's software OpenGL renderer drops some of the pixels of a triangle that a scissor box cuts:
-  drawing a 16x16 image to an 8x9 sub-image of a 16x16 one leaves one triangle of the quad out,
-  for 66 of 1024 such clips, while the same draw without the scissor is whole. No GPU's driver was
-  seen doing it. CI skips the scissored sub-image and tiling tests listed in
-  `.github/workflows/test.yml` on that step; `GGFX_TEST_GL_SOFTWARE=1` makes the tests' CGL
-  context use that renderer on a Mac with a GPU.
+- On Apple's software OpenGL renderer, batched vector fills and certain scissored
+  or tiled draws do not match hardware rasterization pixel for pixel (e.g.
+  dropping pixels on scissored sub-image triangles or diverging on antialiased
+  winding counts). CI skips the software-GL-sensitive vector, tiling, stroke,
+  and clip tests listed in `.github/workflows/test.yml` on that step;
+  `GGFX_TEST_GL_SOFTWARE=1` selects that renderer on a Mac with a GPU.
 - `TestImageBlendFactor` makes ten thousand blend pipelines, and the CI runners' virtual Metal GPU
   fails to compile one of them now and then; CI skips it on Metal.
-- Metal's live-resize and fullscreen presentation now hangs on the window state ggwd sets, and
-  no resize was dragged nor fullscreen entered since; the path is the one AppKit's answers took
-  before, at the frame's start rather than at each query.
-- DirectX's refusal of a transparent surface is returned but never seen here;
-  only Metal and OpenGL ran a transparent window.
+- Metal's live-resize and fullscreen presentation rely on `host.Surface.SetWindowState`
+  from the window system rather than AppKit queries inside the driver; interactive
+  drag-resize and fullscreen transitions remain verified through `ggwd` rather than
+  headless tests.

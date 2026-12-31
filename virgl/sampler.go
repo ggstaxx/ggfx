@@ -235,21 +235,17 @@ func (c *subContext) setSamplerViews(args []uint32) error {
 }
 
 // bindSamplerStates stores the states of BIND_SAMPLER_STATES. args holds the stage, the start slot,
-// and one handle for each slot. No recording has a start slot other than 0, so only 0 is accepted.
-// Handle 0 empties a slot. The command changes nothing when it fails.
+// and one handle for each slot. Handle 0 empties a slot. The command changes nothing when it fails.
 func (c *subContext) bindSamplerStates(args []uint32) error {
 	stage, start, handles, err := samplerSlots(args)
 	if err != nil {
 		return err
 	}
-	if start != 0 {
-		return fmt.Errorf("virgl: start slot %d, want 0", start)
-	}
 	if err := c.verifySlotHandles(stage, handles, proto.ObjectSamplerState); err != nil {
 		return err
 	}
 	if stage <= proto.StageFragment {
-		copy(c.samplers[stage][:], handles)
+		copy(c.samplers[stage][start:], handles)
 	}
 	return nil
 }

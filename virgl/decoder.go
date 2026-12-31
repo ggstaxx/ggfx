@@ -110,7 +110,10 @@ type family struct {
 	decoders    map[*Decoder]struct{}      // the open decoders, for the eviction of pipeline caches
 }
 
-var _ vtest.Backend = (*Decoder)(nil)
+var (
+	_ vtest.Backend    = (*Decoder)(nil)
+	_ vtest.BusyWaiter = (*Decoder)(nil)
+)
 
 // familyLimit returns the limit on the open decoders of a family for an option value.
 // The value 0 selects the default.
@@ -230,6 +233,19 @@ func (d *Decoder) Get(t vtest.Transfer) ([]byte, error) {
 		return nil, errClosed
 	}
 	return d.res.get(t)
+}
+
+// BusyWait implements vtest.BusyWaiter. It rejects calls after Close or after device loss.
+// Because Decoder issues operations synchronously on the family goroutine, resources are not
+// busy (returns 0). Unknown handles are tolerated because Mesa may query a handle after unref.
+func (d *Decoder) BusyWait(handle, flags uint32) (uint32, error) {
+	if d.closed {
+		return 0, errClosed
+	}
+	if err := d.dev.Lost(); err != nil {
+		return 0, err
+	}
+	return 0, nil
 }
 
 // DeviceLost returns the result of Lost of the device of the family. It returns nil while the device

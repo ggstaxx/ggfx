@@ -20,8 +20,15 @@ import (
 )
 
 // maxDepth is the largest number of nested UIF and BGNLOOP blocks. It bounds the size of the WGSL
-// text. It does not bound the time of the HLSL compiler, which about doubles for each nested loop.
+// text.
 const maxDepth = 32
+
+// maxLoopDepth and maxLoopCount bound nested and total BGNLOOP blocks independently of maxDepth so
+// deeply nested loops cannot cause exponential shader-compiler blowup (e.g. FXC / Metal / SPIR-V).
+const (
+	maxLoopDepth = 6
+	maxLoopCount = 64
+)
 
 // maxLoopIterations is the budget of loop iterations of one shader invocation. All loops of the
 // invocation share it, and nothing resets it. When the budget is spent, each open loop ends at the
@@ -45,24 +52,33 @@ type block struct {
 
 // blocks holds the open blocks before an instruction, the outer block first.
 type blocks struct {
-	open  []block
-	loops int // the number of open BGNLOOP blocks
+	open      []block
+	loops     int // the number of open BGNLOOP blocks
+	loopCount int // total BGNLOOP blocks seen in this shader
 }
 
 // step applies instruction number i, with opcode op, to the open blocks. It refuses an ELSE or an
 // ENDIF without an open UIF, and an ENDLOOP without an open BGNLOOP. It refuses a block end that does
 // not close the inner block, a second ELSE, and a BRK or a CONT outside a loop. It also refuses a DDX
-// or a DDY inside a loop, an END with an open block, and a nesting depth above maxDepth.
+// or a DDY inside a loop, an END with an open block, a nesting depth above maxDepth, and loop nesting
+// or loop counts above maxLoopDepth / maxLoopCount.
 func (b *blocks) step(i int, op string) error {
 	switch op {
 	case "UIF", "BGNLOOP":
 		if len(b.open) == maxDepth {
 			return fmt.Errorf("nesting depth %d is above %d", maxDepth+1, maxDepth)
 		}
-		b.open = append(b.open, block{op: op, inst: i})
 		if op == "BGNLOOP" {
+			if b.loops == maxLoopDepth {
+				return fmt.Errorf("loop nesting depth %d is above %d", maxLoopDepth+1, maxLoopDepth)
+			}
+			if b.loopCount == maxLoopCount {
+				return fmt.Errorf("loop count %d is above %d", maxLoopCount+1, maxLoopCount)
+			}
 			b.loops++
+			b.loopCount++
 		}
+		b.open = append(b.open, block{op: op, inst: i})
 	case "ELSE":
 		inner, err := b.inner(op, "UIF")
 		if err != nil {

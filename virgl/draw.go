@@ -403,6 +403,44 @@ func (d *Decoder) buildDraw(p drawArgs) (gpu3d.DrawCall, []byte, bool, error) {
 			return gpu3d.DrawCall{}, nil, false, err
 		}
 	}
+	// Validate fixed-function pipeline state (blend factors/ops, attribute alignment, buffer
+	// divisor consistency, static strides) and draw call arguments (vertex buffer alignment,
+	// index offset/size, First+Count, BaseVertex) before pipelineFor so malformed draws fail
+	// without triggering shader translation or GPU pipeline compilation.
+	if err := key.desc(shaderPair{
+		vertexSource:   "x",
+		fragmentSource: "x",
+		vertexEntry:    "v",
+		fragmentEntry:  "f",
+	}).Validate(); err != nil {
+		return gpu3d.DrawCall{}, nil, false, fmt.Errorf("virgl: pipeline: %w", err)
+	}
+	preIndexSize, preIndexOffset := size, offset
+	if wideIdx != nil {
+		preIndexSize, preIndexOffset = wideIndexSize, 0
+	}
+	preCall := gpu3d.DrawCall{
+		Target:        st.target,
+		Pipeline:      preValidatePipeline{},
+		VertexBuffers: vbs,
+		IndexBuffer:   ib,
+		IndexSize:     preIndexSize,
+		IndexOffset:   preIndexOffset,
+		Viewport:      vp,
+		Scissor:       scissor,
+		First:         firstVertex(p),
+		Count:         int(p.count),
+		BaseVertex:    int(p.bias),
+		Instances:     int(p.instances),
+		Topology:      p.topology,
+		VSTextures:    vsTex,
+		FSTextures:    fsTex,
+		DepthTarget:   depthTarget,
+		DepthStencil:  ds,
+	}
+	if err := preCall.Validate(); err != nil {
+		return gpu3d.DrawCall{}, nil, false, fmt.Errorf("virgl: draw: %w", err)
+	}
 	entry, err := d.pipelineFor(key, st.vs, st.fs)
 	if err != nil {
 		return gpu3d.DrawCall{}, nil, false, err
@@ -770,6 +808,10 @@ func (k *pipelineKey) deviceState(sub *subContext, elems []vertexElement, topolo
 		k.staticStrideMode, k.staticStrides = true, strides
 	}
 }
+
+type preValidatePipeline struct{}
+
+func (preValidatePipeline) Close() {}
 
 // firstVertex returns the first vertex of a draw. An indexed draw has none. Mesa sends the start of an
 // indexed draw and also the index buffer offset that holds it. The host reads the indexes from the

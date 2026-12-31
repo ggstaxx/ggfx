@@ -40,6 +40,12 @@ type Backend interface {
 	Close()
 }
 
+// BusyWaiter is an optional interface that a Backend may implement to handle
+// RESOURCE_BUSY_WAIT instead of returning a fixed "not busy" reply.
+type BusyWaiter interface {
+	BusyWait(handle, flags uint32) (busy uint32, err error)
+}
+
 // ResourceArgs holds the words of RESOURCE_CREATE in wire order.
 type ResourceArgs struct {
 	Handle, Target, Format, Bind, Width, Height, Depth, ArraySize, LastLevel, Samples uint32
@@ -248,21 +254,33 @@ func (s *session) submit(name string, length uint32) error {
 	if err != nil {
 		return fmt.Errorf("vtest: %s: %w", name, err)
 	}
+	// Release the raw read buffer (up to 64 MiB) before Submit runs so Go does not retain both
+	// body and words concurrently during shader translation and GPU execution.
+	body = nil
 	if err := s.b.Submit(words); err != nil {
 		return backendError(name, err)
 	}
 	return nil
 }
 
-// busyWait answers RESOURCE_BUSY_WAIT with "not busy". The handle and the flags are ignored.
+// busyWait answers RESOURCE_BUSY_WAIT. When the backend implements BusyWaiter it delegates handle
+// and flags there; otherwise it replies "not busy" (0).
 func (s *session) busyWait(name string, length uint32) error {
 	if err := wantLength(name, length, 2); err != nil {
 		return err
 	}
-	if _, err := readN(s.r, 8); err != nil {
+	body, err := readN(s.r, 8)
+	if err != nil {
 		return bodyError(name, err)
 	}
-	return s.reply(name, wordBytes(1, 7, 0))
+	var busy uint32
+	if bw, ok := s.b.(BusyWaiter); ok {
+		busy, err = bw.BusyWait(wordAt(body, 0), wordAt(body, 1))
+		if err != nil {
+			return backendError(name, err)
+		}
+	}
+	return s.reply(name, wordBytes(1, 7, busy))
 }
 
 // renderer reads CREATE_RENDERER. The server reads the name and does not use it.

@@ -204,7 +204,7 @@ func (p *pipelineMetal) readBindings(vertex, fragment []mtlBinding) error {
 			switch b.typ {
 			case mtlBindingTypeBuffer:
 				// Metal lists the buffers of the vertex descriptor with the buffers of the function.
-				if i == 0 && b.index < maxVertexSlots && p.ends[b.index] > 0 {
+				if i == 0 && b.index >= 0 && b.index < maxVertexSlots && p.ends[b.index] > 0 {
 					continue
 				}
 				if b.index != s.constantSlot {
@@ -215,7 +215,7 @@ func (p *pipelineMetal) readBindings(vertex, fragment []mtlBinding) error {
 				}
 				*s.constants = b.size
 			case mtlBindingTypeTexture:
-				if b.index >= maxTextureSlots {
+				if b.index < 0 || b.index >= maxTextureSlots {
 					return fmt.Errorf("metal: the %s function reads texture %d, the limit is %d", s.name, b.index, maxTextureSlots-1)
 				}
 				if b.textureType != mtlTextureType2D {
@@ -223,7 +223,7 @@ func (p *pipelineMetal) readBindings(vertex, fragment []mtlBinding) error {
 				}
 				*s.textures |= 1 << b.index
 			case mtlBindingTypeSampler:
-				if b.index >= maxTextureSlots {
+				if b.index < 0 || b.index >= maxTextureSlots {
 					return fmt.Errorf("metal: the %s function reads sampler %d, the limit is %d", s.name, b.index, maxTextureSlots-1)
 				}
 				*s.samplers |= 1 << b.index
@@ -491,8 +491,17 @@ func (k samplerKey) descriptor() *mtlSamplerDescriptor {
 	}
 }
 
-// samplerOf returns the sampler state of s from the cache. A full cache releases all its states first.
-// A state that an encoded draw uses stays alive through its command buffer.
+// reserveSamplers makes room in the sampler cache for all samplers of one draw before
+// drawSamplers runs, so a later slot of the same draw cannot evict and release an earlier
+// slot's sampler before the render command encoder retains it.
+func (d *DeviceMetal) reserveSamplers() {
+	if len(d.samplers)+2*maxTextureSlots > maxStateCache {
+		releaseStates(d.samplers)
+	}
+}
+
+// samplerOf returns the sampler state of s from the cache. The caller called reserveSamplers for
+// the draw. A state that an encoded draw uses stays alive through its command buffer.
 func (d *DeviceMetal) samplerOf(s gpu3d.SamplerDesc) (mtlSamplerState, error) {
 	key, err := samplerKeyOf(s)
 	if err != nil {
@@ -968,6 +977,7 @@ func (d *DeviceMetal) stageConstants(stage int, data []byte, size int) (constant
 // runDraw encodes one draw. Every object that can fail comes before the first command of the draw, so
 // an error leaves the render pass without a part of the draw.
 func (d *DeviceMetal) runDraw(c gpu3d.DrawCall, b *drawBinding) error {
+	d.reserveSamplers()
 	if err := d.drawSamplers(c.VSTextures, &b.vs); err != nil {
 		return err
 	}

@@ -18,9 +18,14 @@ import (
 	"bytes"
 	"context"
 	"errors"
+	"net"
 	"runtime"
 	"strings"
+	"sync/atomic"
 	"testing"
+	"time"
+
+	"github.com/ggstaxx/ggfx/virgl"
 )
 
 func TestCheckAddress(t *testing.T) {
@@ -189,5 +194,45 @@ func TestRendererName(t *testing.T) {
 				t.Errorf("rendererName(%q) = %q (%d B), want %q (%d B)", c.in, got, len(got), c.want, len(c.want))
 			}
 		})
+	}
+}
+
+func TestServeSlowlorisDoesNotOpenDevice(t *testing.T) {
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer l.Close()
+
+	var opens atomic.Int32
+	s := &server{
+		l:            l,
+		open:         func() (*virgl.Decoder, string, error) { opens.Add(1); return nil, "", errors.New("unexpected open") },
+		log:          func(string) {},
+		slots:        make(chan struct{}, maxConnections),
+		conns:        make(map[net.Conn]bool),
+		handshakeDur: 50 * time.Millisecond,
+		idleDur:      100 * time.Millisecond,
+		writeDur:     100 * time.Millisecond,
+	}
+
+	c1, c2 := net.Pipe()
+	defer c1.Close()
+	defer c2.Close()
+
+	done := make(chan error, 1)
+	go func() {
+		done <- s.serveDevice(c2)
+	}()
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Fatal("serveDevice returned nil on idle client, want deadline error")
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("serveDevice hung on idle client without handshake deadline")
+	}
+	if opens.Load() != 0 {
+		t.Fatalf("open() called %d times for idle client, want 0", opens.Load())
 	}
 }

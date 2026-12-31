@@ -66,8 +66,8 @@ func TestParseFlow(t *testing.T) {
 	}
 }
 
-// nestedBlocks returns a shader of the stage with depth nested blocks. Odd levels are loops that end
-// with BRK, and even levels are branches with an ELSE.
+// nestedBlocks returns a shader of the stage with depth nested blocks. The innermost maxLoopDepth
+// odd levels are loops that end with BRK, and the remaining levels are branches with an ELSE.
 func nestedBlocks(vertex bool, depth int) string {
 	var lines []string
 	if vertex {
@@ -75,20 +75,21 @@ func nestedBlocks(vertex bool, depth int) string {
 	} else {
 		lines = []string{"FRAG", "DCL IN[0], GENERIC[0], PERSPECTIVE", "DCL OUT[0], COLOR", "DCL TEMP[0]"}
 	}
+	isLoop := func(d int) bool { return d%2 == 1 && d/2 < maxLoopDepth }
 	var insts []string
 	for d := 0; d < depth; d++ {
-		if d%2 == 0 {
-			insts = append(insts, "UIF TEMP[0].xxxx :0")
-		} else {
+		if isLoop(d) {
 			insts = append(insts, "BGNLOOP :0")
+		} else {
+			insts = append(insts, "UIF TEMP[0].xxxx :0")
 		}
 	}
 	insts = append(insts, "MOV TEMP[0], IN[0]")
 	for d := depth - 1; d >= 0; d-- {
-		if d%2 == 0 {
-			insts = append(insts, "ELSE :0", "MOV TEMP[0], IN[0].yyyy", "ENDIF")
-		} else {
+		if isLoop(d) {
 			insts = append(insts, "BRK", "ENDLOOP :0")
+		} else {
+			insts = append(insts, "ELSE :0", "MOV TEMP[0], IN[0].yyyy", "ENDIF")
 		}
 	}
 	insts = append(insts, "MOV OUT[0], TEMP[0]")
@@ -115,6 +116,38 @@ func TestParseFlowDepth(t *testing.T) {
 	// The 33rd block opens on the line after the 4 lines of the header and the 32 lines of the
 	// outer blocks.
 	wantError(t, err, 4+maxDepth+1, "nesting depth 33 is above 32")
+}
+
+// TestParseFlowLoopLimits checks the dedicated BGNLOOP nesting depth and total loop count limits.
+func TestParseFlowLoopLimits(t *testing.T) {
+	nestedLoops := func(depth int) string {
+		lines := []string{"FRAG", "DCL OUT[0], COLOR", "DCL TEMP[0]"}
+		var insts []string
+		for range depth {
+			insts = append(insts, "BGNLOOP :0")
+		}
+		for range depth {
+			insts = append(insts, "BRK", "ENDLOOP :0")
+		}
+		insts = append(insts, "MOV OUT[0], TEMP[0]")
+		return strings.Join(append(lines, numbered(insts)...), "\n")
+	}
+	parseText(t, nestedLoops(maxLoopDepth))
+	_, err := Parse(nestedLoops(maxLoopDepth + 1))
+	wantError(t, err, 3+maxLoopDepth+1, fmt.Sprintf("loop nesting depth %d is above %d", maxLoopDepth+1, maxLoopDepth))
+
+	seqLoops := func(count int) string {
+		lines := []string{"FRAG", "DCL OUT[0], COLOR", "DCL TEMP[0]"}
+		var insts []string
+		for range count {
+			insts = append(insts, "BGNLOOP :0", "BRK", "ENDLOOP :0")
+		}
+		insts = append(insts, "MOV OUT[0], TEMP[0]")
+		return strings.Join(append(lines, numbered(insts)...), "\n")
+	}
+	parseText(t, seqLoops(maxLoopCount))
+	_, err = Parse(seqLoops(maxLoopCount + 1))
+	wantError(t, err, 3+3*maxLoopCount+1, fmt.Sprintf("loop count %d is above %d", maxLoopCount+1, maxLoopCount))
 }
 
 // TestFlowText verifies the WGSL text of the blocks of flowFragment. UIF reads the 32 bits of x. Each
@@ -527,7 +560,11 @@ func TestFlowWriterRefusals(t *testing.T) {
 	ddy.Op = "DDY"
 	deep := make([]Inst, 0, maxDepth+2)
 	for range maxDepth + 1 {
-		deep = append(deep, Inst{Op: "BGNLOOP"})
+		deep = append(deep, uif)
+	}
+	deepLoops := make([]Inst, 0, maxLoopDepth+2)
+	for range maxLoopDepth + 1 {
+		deepLoops = append(deepLoops, Inst{Op: "BGNLOOP"})
 	}
 	for _, tc := range []struct {
 		name   string
@@ -542,6 +579,7 @@ func TestFlowWriterRefusals(t *testing.T) {
 		{"open UIF", false, []Inst{uif, {Op: "END"}}, "END leaves the UIF of instruction 0 open"},
 		{"open UIF without END", false, []Inst{uif}, "the UIF of instruction 0 is not closed"},
 		{"too deep", false, append(deep, Inst{Op: "END"}), "nesting depth 33 is above 32"},
+		{"loops too deep", false, append(deepLoops, Inst{Op: "END"}), "loop nesting depth 7 is above 6"},
 		{"UIF with a sign", false, []Inst{{Op: "UIF", Src: []Operand{{File: FileTemp, Swizzle: identity, Neg: true}}},
 			{Op: "ENDIF"}, {Op: "END"}}, "UIF takes no sign or absolute value on source 0"},
 		{"UIF without a source", false, []Inst{{Op: "UIF"}, {Op: "ENDIF"}, {Op: "END"}}, "UIF needs 1 sources, got 0"},

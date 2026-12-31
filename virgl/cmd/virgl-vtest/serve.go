@@ -16,21 +16,32 @@ package main
 
 import (
 	"context"
+	"encoding/binary"
+	"errors"
 	"fmt"
 	"io"
 	"net"
 	"runtime"
 	"strings"
 	"sync"
+	"time"
 	"unicode"
 	"unicode/utf8"
 
 	"github.com/ggstaxx/ggfx/virgl"
+	"github.com/ggstaxx/ggfx/virgl/proto"
 	"github.com/ggstaxx/ggfx/virgl/vtest"
 )
 
 // maxConnections is the number of connections that run at the same time.
 const maxConnections = 4
+
+// Default connection deadlines bounding Slowloris / idle / stalled clients.
+const (
+	defaultHandshakeTimeout = 10 * time.Second
+	defaultIdleTimeout      = 60 * time.Second
+	defaultWriteTimeout     = 30 * time.Second
+)
 
 // openFunc opens a GPU device (Direct3D 11 on Windows, Metal on macOS, Vulkan 1.3 on 64-bit Linux) with a
 // decoder on it. It also returns the name of the adapter. The Close of the decoder closes the device.
@@ -144,11 +155,68 @@ type server struct {
 	slots chan struct{} // one token for each open connection
 	wg    sync.WaitGroup
 
+	handshakeDur time.Duration
+	idleDur      time.Duration
+	writeDur     time.Duration
+
 	logMu sync.Mutex // serializes the calls of log
 
 	mu     sync.Mutex
 	conns  map[net.Conn]bool // open connections
 	closed bool              // true after shutdown
+}
+
+func (s *server) handshakeTimeout() time.Duration {
+	if s.handshakeDur > 0 {
+		return s.handshakeDur
+	}
+	return defaultHandshakeTimeout
+}
+
+func (s *server) idleTimeout() time.Duration {
+	if s.idleDur > 0 {
+		return s.idleDur
+	}
+	return defaultIdleTimeout
+}
+
+func (s *server) writeTimeout() time.Duration {
+	if s.writeDur > 0 {
+		return s.writeDur
+	}
+	return defaultWriteTimeout
+}
+
+func isKnownVtestMsg(id uint32) bool {
+	return id >= proto.MsgGetCaps && id <= proto.MsgPingProtocolVersion
+}
+
+// deadlineRW replays an initial peeked header prefix and refreshes per-operation read/write
+// deadlines on the underlying connection so idle or stalled clients cannot pin connection slots.
+type deadlineRW struct {
+	conn         net.Conn
+	prefix       []byte
+	readTimeout  time.Duration
+	writeTimeout time.Duration
+}
+
+func (rw *deadlineRW) Read(p []byte) (int, error) {
+	if len(rw.prefix) > 0 {
+		n := copy(p, rw.prefix)
+		rw.prefix = rw.prefix[n:]
+		return n, nil
+	}
+	if err := rw.conn.SetReadDeadline(time.Now().Add(rw.readTimeout)); err != nil {
+		return 0, err
+	}
+	return rw.conn.Read(p)
+}
+
+func (rw *deadlineRW) Write(p []byte) (int, error) {
+	if err := rw.conn.SetWriteDeadline(time.Now().Add(rw.writeTimeout)); err != nil {
+		return 0, err
+	}
+	return rw.conn.Write(p)
 }
 
 // accept starts a goroutine for connection n. It closes conn at once when the limit is reached or when the
@@ -188,14 +256,34 @@ func (s *server) serveConn(n int, conn net.Conn) {
 	}
 }
 
-// serveDevice opens a device with a decoder on it and serves conn. Serve closes the decoder, and the decoder
-// closes the device.
+// serveDevice verifies the first vtest header under a short handshake deadline before opening a
+// GPU device, then serves conn with per-operation read/write deadlines. Serve closes the decoder,
+// and the decoder closes the device.
 func (s *server) serveDevice(conn net.Conn) error {
+	if err := conn.SetReadDeadline(time.Now().Add(s.handshakeTimeout())); err != nil {
+		return fmt.Errorf("set handshake deadline: %w", err)
+	}
+	var hdr [8]byte
+	if _, err := io.ReadFull(conn, hdr[:]); err != nil {
+		if errors.Is(err, io.EOF) {
+			return nil
+		}
+		return fmt.Errorf("vtest: read header: %w", err)
+	}
+	if id := binary.LittleEndian.Uint32(hdr[4:8]); !isKnownVtestMsg(id) {
+		return fmt.Errorf("vtest: message %d: unknown ID", id)
+	}
 	dec, _, err := s.open()
 	if err != nil {
 		return fmt.Errorf("open device: %w", err)
 	}
-	return vtest.Serve(conn, dec)
+	rw := &deadlineRW{
+		conn:         conn,
+		prefix:       hdr[:],
+		readTimeout:  s.idleTimeout(),
+		writeTimeout: s.writeTimeout(),
+	}
+	return vtest.Serve(rw, dec)
 }
 
 // emit passes one line to the log function. The calls are serialized.

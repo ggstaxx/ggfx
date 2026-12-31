@@ -170,7 +170,7 @@ func (d *DeviceMetal) copyPipeline(format mtlPixelFormat) (mtlRenderPipelineStat
 	}
 	defer fs.release()
 	var state mtlRenderPipelineState
-	err = d.linkQuarantined([]textKey{text}, func() *mtlError {
+	err = d.linkQuarantinedBuiltin([]textKey{text}, func() *mtlError {
 		var merr *mtlError
 		state, merr = d.linkCopy(d.dev, &mtlRenderPipelineDescriptor{
 			vertexFunction:   vs,

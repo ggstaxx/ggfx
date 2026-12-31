@@ -111,8 +111,9 @@ type DeviceMetal struct {
 	blank        *textureMetal
 	blankSampler mtlSamplerState
 
-	libraries libraryCache
-	failures  failureRecord
+	libraries      libraryCache
+	failures       failureRecord
+	quarantineHits int // compiler-service quarantine failures attributed to this device
 	// samplers and depthStencils cache the states by value. Each cache holds at most maxStateCache
 	// objects.
 	samplers      map[samplerKey]mtlSamplerState

@@ -78,7 +78,7 @@ func TestShaderRefusals(t *testing.T) {
 		{"BRK outside a loop", proto.StageVertex, refusedVS("BRK"), "BRK is outside a loop"},
 		{"CONT outside a loop", proto.StageFragment, refusedFS("CONT"), "CONT is outside a loop"},
 		{"open branch", proto.StageFragment, refusedFS("UIF IN[0].xxxx :1"), "END leaves the UIF of instruction 0 open"},
-		{"33 nested loops", proto.StageFragment, refusedFS(nestedLoops(33)...), "nesting depth 33 is above 32"},
+		{"nested loops too deep", proto.StageFragment, refusedFS(nestedLoops(33)...), "loop nesting depth 7 is above 6"},
 		{"DDX in a vertex shader", proto.StageVertex, refusedVS("DDX OUT[1], IN[1]"), "DDX is only for a fragment shader"},
 		{"DDX inside a loop", proto.StageFragment, refusedFS("BGNLOOP :0", "DDX TEMP[0], IN[0]", "BRK", "ENDLOOP :0"),
 			"DDX inside the BGNLOOP of instruction 0"},

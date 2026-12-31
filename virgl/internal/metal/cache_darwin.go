@@ -41,6 +41,10 @@ const (
 	// maxQuarantineEntries is the largest number of texts in the quarantine of the process, see
 	// textQuarantine.
 	maxQuarantineEntries = 1024
+	// maxDeviceQuarantineEntries bounds how many compiler-service link failures one device may
+	// accumulate before it stops linking user shaders, so one hostile connection cannot fill the
+	// process-wide quarantine table and deny service to every other device.
+	maxDeviceQuarantineEntries = 64
 )
 
 // textKey is the SHA-256 of a shader text. A cache keeps the key and not the text.
@@ -288,12 +292,13 @@ func (d *DeviceMetal) libraryOf(src string, key textKey) (mtlLibrary, error) {
 // its text is correct, so each of its failures can pass.
 func (d *DeviceMetal) stageFunction(src string, text textKey, entry string, functionType uintptr, record *failureRecord) (mtlFunction, error) {
 	key := failureKey{entry: entry, text: text, stage: functionType}
+	builtin := record == nil
 	if record != nil {
 		if err := record.get(key); err != nil {
 			return mtlFunction{}, err
 		}
 	}
-	fn, err := d.newStageFunction(src, key)
+	fn, err := d.newStageFunction(src, key, builtin)
 	if err != nil {
 		if record != nil && !errors.Is(err, gpu3d.ErrCompilerUnavailable) {
 			record.add(key, err)
@@ -305,8 +310,11 @@ func (d *DeviceMetal) stageFunction(src string, text textKey, entry string, func
 
 // newStageFunction compiles the text of key, unless the library cache has it, and returns its entry
 // point for the stage of key.
-func (d *DeviceMetal) newStageFunction(src string, key failureKey) (mtlFunction, error) {
-	if err := quarantine.check(key.text); err != nil {
+func (d *DeviceMetal) newStageFunction(src string, key failureKey, builtin bool) (mtlFunction, error) {
+	if !builtin && d.quarantineHits >= maxDeviceQuarantineEntries {
+		return mtlFunction{}, errors.New("metal: the compiler service failed for too many shader texts on this device")
+	}
+	if err := quarantine.checkFor(key.text, builtin); err != nil {
 		return mtlFunction{}, err
 	}
 	lib, err := d.libraryOf(src, key.text)
@@ -334,11 +342,14 @@ func (d *DeviceMetal) newStageFunction(src string, key failureKey) (mtlFunction,
 // belongs to the process too, and it lasts as long.
 //
 // The quarantine holds at most maxQuarantineEntries texts. A text that does not fit could reach the
-// link again, so a full quarantine refuses every text.
+// link again, so a full quarantine refuses every user text (while still permitting trusted built-in
+// copy shaders that are not themselves quarantined). Per-key in-flight tracking serializes concurrent
+// links of the same shader text without serializing unrelated shaders across devices.
 type textQuarantine struct {
-	mu    sync.Mutex
-	texts map[textKey]struct{}
-	full  bool
+	mu       sync.Mutex
+	texts    map[textKey]struct{}
+	inflight map[textKey]chan struct{}
+	full     bool
 }
 
 // quarantine is the quarantine of the process.
@@ -346,18 +357,24 @@ var quarantine = textQuarantine{texts: map[textKey]struct{}{}}
 
 // check returns an error when the text of key must not reach a link.
 func (q *textQuarantine) check(key textKey) error {
-	q.mu.Lock()
-	defer q.mu.Unlock()
-	return q.checkLocked(key)
+	return q.checkFor(key, false)
 }
 
-// checkLocked is check with q.mu held.
-func (q *textQuarantine) checkLocked(key textKey) error {
-	if q.full {
-		return errors.New("metal: the compiler service failed for too many shader texts, so the process links no more shaders")
-	}
+// checkFor returns an error when the text of key must not reach a link. Trusted built-in shaders
+// are exempt from the global full-table cutoff (though still blocked if their own text was quarantined).
+func (q *textQuarantine) checkFor(key textKey, builtin bool) error {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	return q.checkLocked(key, builtin)
+}
+
+// checkLocked is checkFor with q.mu held.
+func (q *textQuarantine) checkLocked(key textKey, builtin bool) error {
 	if _, bad := q.texts[key]; bad {
 		return errors.New("metal: the compiler service failed for this shader text before, so the process does not link it again")
+	}
+	if q.full && !builtin {
+		return errors.New("metal: the compiler service failed for too many shader texts, so the process links no more shaders")
 	}
 	return nil
 }
@@ -381,33 +398,109 @@ func (q *textQuarantine) addLocked(key textKey) {
 	q.texts[key] = struct{}{}
 }
 
-// linkLocked serializes every pipeline link of the process with the quarantine table: under one
-// lock it re-checks every key of keys, runs link, and quarantines every key on a compiler service
-// failure before releasing the lock. Two devices that prepared functions for the same shader text
-// concurrently therefore cannot both link it after one hits a compiler service failure.
+// linkQuarantined coordinates concurrent pipeline links with the process-wide quarantine table using
+// per-key in-flight tracking: distinct shader texts link concurrently without holding quarantine.mu
+// across the synchronous XPC call, while concurrent links sharing any shader text serialize so a
+// second device cannot link a text after the first hits a compiler service failure.
 func (d *DeviceMetal) linkQuarantined(keys []textKey, link func() *mtlError) error {
-	quarantine.mu.Lock()
-	for _, key := range keys {
-		if err := quarantine.checkLocked(key); err != nil {
-			quarantine.mu.Unlock()
-			return err
+	return d.linkQuarantinedWithMode(keys, false, link)
+}
+
+func (d *DeviceMetal) linkQuarantinedBuiltin(keys []textKey, link func() *mtlError) error {
+	return d.linkQuarantinedWithMode(keys, true, link)
+}
+
+func (d *DeviceMetal) linkQuarantinedWithMode(keys []textKey, builtin bool, link func() *mtlError) error {
+	claimed := make([]textKey, 0, len(keys))
+	for _, k := range keys {
+		dup := false
+		for _, prev := range claimed {
+			if prev == k {
+				dup = true
+				break
+			}
+		}
+		if !dup {
+			claimed = append(claimed, k)
 		}
 	}
-	merr := link()
+
+	var done chan struct{}
+	quarantine.mu.Lock()
+	for {
+		if !builtin && d.quarantineHits >= maxDeviceQuarantineEntries {
+			quarantine.mu.Unlock()
+			return errors.New("metal: the compiler service failed for too many shader texts on this device")
+		}
+		for _, key := range claimed {
+			if err := quarantine.checkLocked(key, builtin); err != nil {
+				quarantine.mu.Unlock()
+				return err
+			}
+		}
+		var wait chan struct{}
+		for _, key := range claimed {
+			if ch := quarantine.inflight[key]; ch != nil {
+				wait = ch
+				break
+			}
+		}
+		if wait != nil {
+			quarantine.mu.Unlock()
+			<-wait
+			quarantine.mu.Lock()
+			continue
+		}
+		if quarantine.inflight == nil {
+			quarantine.inflight = map[textKey]chan struct{}{}
+		}
+		done = make(chan struct{})
+		for _, key := range claimed {
+			quarantine.inflight[key] = done
+		}
+		quarantine.mu.Unlock()
+		break
+	}
+
+	var merr *mtlError
+	func() {
+		defer func() {
+			if r := recover(); r != nil {
+				quarantine.mu.Lock()
+				for _, key := range claimed {
+					delete(quarantine.inflight, key)
+				}
+				close(done)
+				quarantine.mu.Unlock()
+				panic(r)
+			}
+		}()
+		merr = link()
+	}()
+
 	var err error
 	var unavailable bool
 	if merr != nil {
 		err = compileError(merr)
 		unavailable = errors.Is(err, gpu3d.ErrCompilerUnavailable)
-		if unavailable {
-			for _, key := range keys {
-				quarantine.addLocked(key)
-			}
+	}
+	quarantine.mu.Lock()
+	if unavailable {
+		for _, key := range claimed {
+			quarantine.addLocked(key)
+		}
+		if !builtin {
+			d.quarantineHits++
 		}
 	}
+	for _, key := range claimed {
+		delete(quarantine.inflight, key)
+	}
+	close(done)
 	quarantine.mu.Unlock()
+
 	if unavailable {
-		for _, key := range keys {
+		for _, key := range claimed {
 			d.libraries.remove(key)
 		}
 	}

@@ -19,6 +19,7 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 	"unicode/utf8"
@@ -410,6 +411,55 @@ func TestTextQuarantine(t *testing.T) {
 		if err := q.check(k); err == nil || !strings.Contains(err.Error(), "too many shader texts") {
 			t.Errorf("a text after the quarantine is full: %v", err)
 		}
+	}
+	// Built-in shaders are exempt from the global full-table cutoff (when not themselves quarantined).
+	if err := q.checkFor(sha256.Sum256([]byte("builtin-copy")), true); err != nil {
+		t.Errorf("built-in shader blocked by full quarantine: %v", err)
+	}
+	// Distinct shader texts link concurrently without serializing on a process-global mutex.
+	d1, d2 := newTestDevice(t), newTestDevice(t)
+	k1 := textKey(sha256.Sum256([]byte("concurrent-distinct-1-" + t.Name())))
+	k2 := textKey(sha256.Sum256([]byte("concurrent-distinct-2-" + t.Name())))
+	bothIn := make(chan struct{})
+	in1, in2 := make(chan struct{}), make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(2)
+	go func() {
+		defer wg.Done()
+		_ = d1.linkQuarantined([]textKey{k1}, func() *mtlError {
+			close(in1)
+			<-bothIn
+			return nil
+		})
+	}()
+	go func() {
+		defer wg.Done()
+		_ = d2.linkQuarantined([]textKey{k2}, func() *mtlError {
+			close(in2)
+			<-bothIn
+			return nil
+		})
+	}()
+	select {
+	case <-in1:
+	case <-time.After(2 * time.Second):
+		t.Fatal("link 1 did not enter")
+	}
+	select {
+	case <-in2:
+	case <-time.After(2 * time.Second):
+		t.Fatal("link 2 blocked behind distinct key link 1 (global lock serialization)")
+	}
+	close(bothIn)
+	wg.Wait()
+
+	// Per-device quarantine hit cap isolates one hostile device without blocking others.
+	d1.quarantineHits = maxDeviceQuarantineEntries
+	if err := d1.linkQuarantined([]textKey{k1}, func() *mtlError { return nil }); err == nil || !strings.Contains(err.Error(), "on this device") {
+		t.Errorf("device over per-device quarantine cap: %v", err)
+	}
+	if err := d2.linkQuarantined([]textKey{k1}, func() *mtlError { return nil }); err != nil {
+		t.Errorf("other device affected by d1 quarantine cap: %v", err)
 	}
 }
 

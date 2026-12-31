@@ -187,6 +187,13 @@ func (t *resourceTable) gpuBuffer(handle uint32) (gpu3d.Buffer, error) {
 	if r.buf != nil {
 		return r.buf, nil
 	}
+	// Charge the GPU buffer residency (with gpu3d.MinResourceBytes floor) in addition to the
+	// CPU shadow bytes already accounted at create() time, so thousands of tiny buffers or
+	// dual-resident large buffers cannot bypass maxTotalBytes.
+	gpuCharge := max(int64(r.args.Width), int64(gpu3d.MinResourceBytes))
+	if t.total+gpuCharge > maxTotalBytes {
+		return nil, fmt.Errorf("virgl: resource %d: the total would be %d bytes, the limit is %d", handle, t.total+gpuCharge, maxTotalBytes)
+	}
 	buf, err := t.dev.NewBuffer(gpu3d.BufferDesc{
 		Size:  int(r.args.Width),
 		Usage: gpu3d.UsageVertex | gpu3d.UsageIndex,
@@ -199,6 +206,8 @@ func (t *resourceTable) gpuBuffer(handle uint32) (gpu3d.Buffer, error) {
 		return nil, fmt.Errorf("virgl: resource %d: upload buffer: %w", handle, err)
 	}
 	r.buf = buf
+	r.memBytes += gpuCharge
+	t.total += gpuCharge
 	return buf, nil
 }
 
@@ -422,11 +431,13 @@ func (r *resource) validateTextureBox(x vtest.Transfer) (image.Rectangle, uint64
 		return image.Rectangle{}, 0, fmt.Errorf("virgl: resource %d: texture box y %d height %d is above %d", x.Handle, x.Y, x.H, r.args.Height)
 	}
 	rowLen := uint64(x.W) * uint64(texelSize(r.kind, r.args.Format))
-	if x.Stride != 0 && x.H > 1 {
+	if x.Stride != 0 {
 		if uint64(x.Stride) < rowLen {
 			return image.Rectangle{}, 0, fmt.Errorf("virgl: resource %d: stride %d is below the row length %d", x.Handle, x.Stride, rowLen)
 		}
-		rowLen = uint64(x.Stride)
+		if x.H > 1 {
+			rowLen = uint64(x.Stride)
+		}
 	}
 	if uint64(x.Size) != rowLen*uint64(x.H) {
 		return image.Rectangle{}, 0, fmt.Errorf("virgl: resource %d: texture size %d, want %d", x.Handle, x.Size, rowLen*uint64(x.H))

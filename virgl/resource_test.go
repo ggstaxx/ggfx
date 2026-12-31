@@ -765,6 +765,7 @@ func TestResourceTextureTransfer(t *testing.T) {
 		want string
 	}{
 		{"stride 4 below the row length", vtest.Transfer{Handle: 1, W: 2, H: 2, D: 1, Stride: 4, Size: 8}, "stride 4 is below the row length 8"},
+		{"stride 4 below the row length with height 1", vtest.Transfer{Handle: 1, W: 2, H: 1, D: 1, Stride: 4, Size: 8}, "stride 4 is below the row length 8"},
 		{"size 15 for 16", vtest.Transfer{Handle: 1, W: 2, H: 2, D: 1, Size: 15}, "texture size 15, want 16"},
 		{"size 17 for 16", vtest.Transfer{Handle: 1, W: 2, H: 2, D: 1, Size: 17}, "texture size 17, want 16"},
 		{"size 0 for 16", vtest.Transfer{Handle: 1, W: 2, H: 2, D: 1}, "texture size 0, want 16"},
@@ -899,15 +900,17 @@ func TestResourceUnrefClose(t *testing.T) {
 	if _, err := tbl.gpuBuffer(2); err != nil {
 		t.Fatal(err)
 	}
-	if tbl.total != 64<<10+28 {
-		t.Fatalf("total %d, want %d", tbl.total, 64<<10+28)
+	// Buffer 2 now has a GPU buffer charged at max(width, MinResourceBytes) in addition to its CPU shadow.
+	const buf2GPU = int64(gpu3d.MinResourceBytes)
+	if tbl.total != 64<<10+28+buf2GPU {
+		t.Fatalf("total %d, want %d", tbl.total, 64<<10+28+buf2GPU)
 	}
 
 	if err := tbl.unref(1); err != nil {
 		t.Fatal(err)
 	}
-	if tbl.total != 28 {
-		t.Fatalf("total %d after unref of handle 1, want 28", tbl.total)
+	if tbl.total != 28+buf2GPU {
+		t.Fatalf("total %d after unref of handle 1, want %d", tbl.total, 28+buf2GPU)
 	}
 	if err := tbl.unref(2); err != nil {
 		t.Fatal(err)

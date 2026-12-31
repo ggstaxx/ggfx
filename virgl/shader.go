@@ -272,7 +272,11 @@ func translateNagaSPIRV(src string, stage ir.ShaderStage, entry string) (string,
 	if err != nil {
 		return "", nil, err
 	}
-	module, err = preserveNaN(module, stage, entry)
+	spvEntry := info.EntryPointNames[entry]
+	if spvEntry == "" {
+		spvEntry = entry
+	}
+	module, err = preserveNaN(module, stage, spvEntry)
 	if err != nil {
 		return "", nil, err
 	}
@@ -452,7 +456,7 @@ func translateNaga(src string, stage ir.ShaderStage, entry string) (string, map[
 	o := hlsl.DefaultOptions()
 	o.ShaderModel = backend.ShaderModel{Major: 5, Minor: 0}
 	o.BindingMap = shaderBindings()
-	o.FakeMissingBindings = true
+	o.FakeMissingBindings = false
 	o.EntryPoint = &backend.EntryPointSelector{Stage: stage, Name: entry}
 	text, info, err := hlsl.Compile(m, o)
 	if err != nil {

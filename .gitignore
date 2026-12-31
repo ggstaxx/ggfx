@@ -15,6 +15,6 @@ go.work.sum
 .zig-cache/
 zig-out/
 
-# The prebuilt Zig driver libraries a build with -tags ggfxzig embeds. scripts/build-zig-prebuilt.sh
+# The prebuilt zzfx driver libraries a build with -tags zzfx embeds. scripts/build-zzfx-prebuilt.sh
 # makes them, and only the commit a release tag points at has them.
-/internal/graphicsdriver/zigdriver/prebuilt/
+/internal/graphicsdriver/zzfxdriver/prebuilt/

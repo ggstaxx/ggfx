@@ -75,16 +75,16 @@ jobs:
 
       - name: zig build (Debug)
         run: |
-          cd zig && zig build -Doptimize=Debug
+          cd zzfx && zig build -Doptimize=Debug
 
-      # The Direct3D 12 tests of the Zig driver need Windows; they use WARP. GGFX_DX12_STRICT fails
+      # The Direct3D 12 tests of the zzfx driver need Windows; they use WARP. GGFX_DX12_STRICT fails
       # them if they cannot have a device or a window, instead of skipping them.
       - name: zig build test (Windows)
         if: runner.os == 'Windows'
         env:
           GGFX_DX12_STRICT: "1"
         run: |
-          cd zig && zig build test --summary all
+          cd zzfx && zig build test --summary all
 
       # The tests run in a frame of the renderer with no window (internal/testing.MainInFrame).
       # Metal and DirectX draw without a surface; OpenGL needs a context, which the harness makes
@@ -97,11 +97,11 @@ jobs:
         run: |
           go test -shuffle=on -v -skip '^TestImageBlendFactor$' ./...
 
-      - name: go test (macOS Zig Metal)
+      - name: go test (macOS zzfx Metal)
         if: runner.os == 'macOS'
         run: |
-          env GGFX_DRIVER=zig GGFX_DRIVER_STRICT=1 GGFX_DRIVER_LIB="$PWD/zig/zig-out/lib/libggfx_driver.dylib" \
-            go test -shuffle=on -v ./internal/graphicsdriver/zigdriver ./internal/rendertest ./vector
+          env GGFX_DRIVER=zzfx GGFX_DRIVER_STRICT=1 GGFX_DRIVER_LIB="$PWD/zzfx/zig-out/lib/libzzfx_driver.dylib" \
+            go test -shuffle=on -v ./internal/graphicsdriver/zzfxdriver ./internal/rendertest ./vector
 
       # OpenGL draws with Apple's software renderer here, which drops some pixels of a triangle a
       # scissor box cuts for ~6% of atlas sub-image offsets and mis-rasterizes triangles extending
@@ -127,16 +127,16 @@ jobs:
         run: |
           env GGFX_DIRECTX=warp,version=12 GGFX_DX12_STRICT=1 go test -shuffle=on -v ./...
 
-      - name: go test (Windows Zig DirectX 12)
+      - name: go test (Windows zzfx DirectX 12)
         if: runner.os == 'Windows'
         run: |
-          lib_path="$(cygpath -w "$PWD/zig/zig-out/bin/ggfx_driver.dll")"
-          env GGFX_DRIVER=zig GGFX_DIRECTX=warp GGFX_DRIVER_STRICT=1 GGFX_DX12_STRICT=1 GGFX_DRIVER_LIB="$lib_path" \
-            go test -shuffle=on -v ./internal/graphicsdriver/zigdriver
+          lib_path="$(cygpath -w "$PWD/zzfx/zig-out/bin/zzfx_driver.dll")"
+          env GGFX_DRIVER=zzfx GGFX_DIRECTX=warp GGFX_DRIVER_STRICT=1 GGFX_DX12_STRICT=1 GGFX_DRIVER_LIB="$lib_path" \
+            go test -shuffle=on -v ./internal/graphicsdriver/zzfxdriver
 
       # Mesa's surfaceless EGL gives internal/rendertest an OpenGL context with no window, in
       # which the remote driver's replay is compared with a native draw. mesa-vulkan-drivers
-      # provides lavapipe for software Vulkan testing of the Zig driver.
+      # provides lavapipe for software Vulkan testing of the zzfx driver.
       - name: Install Mesa
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libegl1 libegl-mesa0 libgl1 libgl1-mesa-dri libvulkan1 mesa-vulkan-drivers
@@ -153,14 +153,14 @@ jobs:
               -e github.com/ggstaxx/ggfx/vector \
             | xargs go test -shuffle=on -v
 
-      - name: go test (Linux Zig Vulkan)
+      - name: go test (Linux zzfx Vulkan)
         if: runner.os == 'Linux'
         run: |
           if ls /usr/share/vulkan/icd.d/lvp_icd*.json >/dev/null 2>&1; then
-            env GGFX_DRIVER=zig GGFX_DRIVER_LIB="$PWD/zig/zig-out/lib/libggfx_driver.so" \
-              go test -shuffle=on -v ./internal/graphicsdriver/zigdriver
+            env GGFX_DRIVER=zzfx GGFX_DRIVER_LIB="$PWD/zzfx/zig-out/lib/libzzfx_driver.so" \
+              go test -shuffle=on -v ./internal/graphicsdriver/zzfxdriver
           else
-            echo "lavapipe Vulkan ICD not available; skipping Linux Zig Vulkan test"
+            echo "lavapipe Vulkan ICD not available; skipping Linux zzfx Vulkan test"
           fi
 
       # These import DMA-BUFs the test makes with udmabuf, and signal their fences through sw_sync.
@@ -169,48 +169,48 @@ jobs:
       - name: go test (Linux DMA-BUF)
         if: runner.os == 'Linux'
         run: |
-          go test -c -o "$RUNNER_TEMP/zigdriver.test" ./internal/graphicsdriver/zigdriver
-          sudo env GGFX_DRIVER=zig GGFX_DRIVER_STRICT=1 GGFX_DMABUF_STRICT=1 \
-            GGFX_DRIVER_LIB="$PWD/zig/zig-out/lib/libggfx_driver.so" \
-            "$RUNNER_TEMP/zigdriver.test" -test.v -test.run 'DMABuf'
+          go test -c -o "$RUNNER_TEMP/zzfxdriver.test" ./internal/graphicsdriver/zzfxdriver
+          sudo env GGFX_DRIVER=zzfx GGFX_DRIVER_STRICT=1 GGFX_DMABUF_STRICT=1 \
+            GGFX_DRIVER_LIB="$PWD/zzfx/zig-out/lib/libzzfx_driver.so" \
+            "$RUNNER_TEMP/zzfxdriver.test" -test.v -test.run 'DMABuf'
 
-      # A build with -tags ggfxzig embeds the driver library and loads it with no path given.
-      # The Go drivers above are not used here: the tag makes the Zig driver the default.
-      - name: Build the prebuilt Zig driver
+      # A build with -tags zzfx embeds the driver library and loads it with no path given.
+      # The Go drivers above are not used here: the tag makes the zzfx driver the default.
+      - name: Build the prebuilt zzfx driver
         run: |
-          scripts/build-zig-prebuilt.sh
+          scripts/build-zzfx-prebuilt.sh
 
-      - name: go test (macOS embedded Zig driver)
+      - name: go test (macOS embedded zzfx driver)
         if: runner.os == 'macOS'
         run: |
           env GGFX_DRIVER_STRICT=1 \
-            go test -tags ggfxzig -shuffle=on -v ./internal/graphicsdriver/zigdriver ./internal/render ./internal/rendertest
+            go test -tags zzfx -shuffle=on -v ./internal/graphicsdriver/zzfxdriver ./internal/render ./internal/rendertest
           env GGFX_DRIVER_STRICT=1 \
-            go test -tags ggfxzig -v -run '^TestExternalIOSurface' .
+            go test -tags zzfx -v -run '^TestExternalIOSurface' .
 
-      - name: go test (Windows embedded Zig driver)
+      - name: go test (Windows embedded zzfx driver)
         if: runner.os == 'Windows'
         run: |
           env GGFX_DIRECTX=warp GGFX_DRIVER_STRICT=1 GGFX_DX12_STRICT=1 \
-            go test -tags ggfxzig -shuffle=on -v ./internal/graphicsdriver/zigdriver
+            go test -tags zzfx -shuffle=on -v ./internal/graphicsdriver/zzfxdriver
           env GGFX_DIRECTX=warp GGFX_DRIVER_STRICT=1 GGFX_DX12_STRICT=1 \
-            go test -tags ggfxzig -v -run '^TestExternalD3D' .
+            go test -tags zzfx -v -run '^TestExternalD3D' .
 
-      - name: go test (Linux embedded Zig driver)
+      - name: go test (Linux embedded zzfx driver)
         if: runner.os == 'Linux'
         run: |
-          go test -tags ggfxzig -shuffle=on -v ./internal/graphicsdriver/zigdriver
-          go test -tags ggfxzig -c -o "$RUNNER_TEMP/root_dmabuf.test" .
+          go test -tags zzfx -shuffle=on -v ./internal/graphicsdriver/zzfxdriver
+          go test -tags zzfx -c -o "$RUNNER_TEMP/root_dmabuf.test" .
           sudo env GGFX_DRIVER_STRICT=1 GGFX_DMABUF_STRICT=1 \
             "$RUNNER_TEMP/root_dmabuf.test" -test.v -test.run '^TestDMABufNV12'
 
-      # With ggfxnoembed the program has no library in it and takes the path linked into it.
-      - name: go test (macOS linked Zig driver path)
+      # With zzfxnoembed the program has no library in it and takes the path linked into it.
+      - name: go test (macOS linked zzfx driver path)
         if: runner.os == 'macOS'
         run: |
           env GGFX_DRIVER_STRICT=1 \
-            go test -tags ggfxzig,ggfxnoembed -shuffle=on -v \
-              -ldflags "-X github.com/ggstaxx/ggfx/internal/graphicsdriver/zigdriver.LibraryPath=$PWD/zig/zig-out/lib/libggfx_driver.dylib" \
+            go test -tags zzfx,zzfxnoembed -shuffle=on -v \
+              -ldflags "-X github.com/ggstaxx/ggfx/internal/graphicsdriver/zzfxdriver.LibraryPath=$PWD/zzfx/zig-out/lib/libzzfx_driver.dylib" \
               ./internal/rendertest
 
   # virgl is a module of its own, so the ./... of the other jobs skips it. gofmt in the Lint job reads it.
@@ -389,7 +389,7 @@ jobs:
           cd virgl
           env GOARCH=386 GGFX_DIRECTX=warp go test -shuffle=on -v ./...
 
-  zig-test-and-cross:
+  zzfx-test-and-cross:
     name: Zig test & cross-compile
     runs-on: ubuntu-latest
     defaults:
@@ -411,13 +411,13 @@ jobs:
 
       - name: zig build test & cross (ReleaseFast)
         run: |
-          cd zig
+          cd zzfx
           zig build test
           zig build cross -Doptimize=ReleaseFast
 
       - name: Go ABI & golden batch tests
         run: |
-          go test -v ./internal/graphicsdriver/zigdriver -run 'TestABI|TestGolden'
+          go test -v ./internal/graphicsdriver/zzfxdriver -run 'TestABI|TestGolden'
 
       - name: Verify graphics drivers have no naga dependency
         run: |
@@ -434,16 +434,16 @@ jobs:
             ./internal/graphicsdriver \
             ./internal/graphicsdriver/metal \
             ./internal/graphicsdriver/opengl \
-            ./internal/graphicsdriver/zigdriver
+            ./internal/graphicsdriver/zzfxdriver
           check_no_naga windows amd64 \
             ./internal/graphicsdriver \
             ./internal/graphicsdriver/directx \
             ./internal/graphicsdriver/opengl \
-            ./internal/graphicsdriver/zigdriver
+            ./internal/graphicsdriver/zzfxdriver
           check_no_naga linux amd64 \
             ./internal/graphicsdriver \
             ./internal/graphicsdriver/opengl \
-            ./internal/graphicsdriver/zigdriver
+            ./internal/graphicsdriver/zzfxdriver
 
   cross-build:
     name: Cross build
@@ -474,7 +474,7 @@ jobs:
           env GOOS=windows GOARCH=386 go build -v ./...
           env GOOS=windows GOARCH=amd64 go build -v ./...
           env GOOS=windows GOARCH=arm64 go build -v ./...
-          env GOOS=darwin GOARCH=arm64 go build -tags=ggfxzig,ggfxnoembed -v ./...
-          env GOOS=linux GOARCH=amd64 go build -tags=ggfxzig,ggfxnoembed -v ./...
-          env GOOS=windows GOARCH=amd64 go build -tags=ggfxzig,ggfxnoembed -v ./...
-          env GOOS=js GOARCH=wasm go build -tags=ggfxzig -v ./...
+          env GOOS=darwin GOARCH=arm64 go build -tags=zzfx,zzfxnoembed -v ./...
+          env GOOS=linux GOARCH=amd64 go build -tags=zzfx,zzfxnoembed -v ./...
+          env GOOS=windows GOARCH=amd64 go build -tags=zzfx,zzfxnoembed -v ./...
+          env GOOS=js GOARCH=wasm go build -tags=zzfx -v ./...

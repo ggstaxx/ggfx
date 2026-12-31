@@ -28,7 +28,7 @@ func newGraphicsDriverFor(lib GraphicsLibrary, o *Options) (graphicsdriver.Graph
 	case GraphicsLibraryOpenGL:
 		return opengl.NewGraphics()
 	case GraphicsLibraryVulkan:
-		return nil, fmt.Errorf("%w: Vulkan is only supported with the Zig driver (set GGFX_DRIVER=zig or GGFX_DRIVER_LIB)", errUnsupported(lib))
+		return nil, fmt.Errorf("%w: Vulkan is only supported with the zzfx driver (set GGFX_DRIVER=zzfx or GGFX_DRIVER_LIB)", errUnsupported(lib))
 	}
 	return nil, errUnsupported(lib)
 }

@@ -45,8 +45,8 @@ func initDriver() error {
 // gpuDriverUsed returns the name of a platform driver the process made a device of, if any.
 func gpuDriverUsed() string {
 	switch {
-	case zigDeviceCreated():
-		return "Zig"
+	case zzfxDeviceCreated():
+		return "zzfx"
 	case opengl.Created():
 		return "OpenGL"
 	}

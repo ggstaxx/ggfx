@@ -23,7 +23,7 @@ func TestDebugInfoDriverMemory(t *testing.T) {
 
 	var before ggfx.DebugInfo
 	ggfx.ReadDebugInfo(&before)
-	native := host.DriverImplementation() == "zig" && host.CurrentDriver().Library == host.GraphicsLibraryMetal
+	native := host.DriverImplementation() == "zzfx" && host.CurrentDriver().Library == host.GraphicsLibraryMetal
 	if !native {
 		if before.Driver.Reported {
 			t.Fatalf("Driver = %+v with the %q driver, which counts no memory", before.Driver, host.DriverImplementation())

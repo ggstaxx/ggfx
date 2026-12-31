@@ -73,7 +73,7 @@ type D3DExternalInfo struct {
 // active graphics driver does not support Direct3D shared texture import.
 //
 // Windows defaults to Direct3D 11 unless configured for Direct3D 12 or built with
-// -tags ggfxzig. On Direct3D 11, SupportsOpaqueSwizzle is false and Opaque: true is
+// -tags zzfx. On Direct3D 11, SupportsOpaqueSwizzle is false and Opaque: true is
 // supported only for DXGI_FORMAT_B8G8R8X8_UNORM (88).
 func QueryD3DExternalInfo() D3DExternalInfo {
 	info := render.QueryD3DExternalInfo()

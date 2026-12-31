@@ -5,7 +5,7 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
   cat <<'USAGE'
 Usage: scripts/test-dmabuf-lima.sh [go test binary flags]
 
-Runs the DMA-BUF import tests of internal/graphicsdriver/zigdriver on lavapipe, with Vulkan
+Runs the DMA-BUF import tests of internal/graphicsdriver/zzfxdriver on lavapipe, with Vulkan
 validation, in a Lima virtual machine. They need a Linux kernel with udmabuf and sw_sync, which
 container runtimes on macOS may not have (gVisor has neither).
 
@@ -45,27 +45,27 @@ case "$(vm uname -m)" in
   *) echo "Unsupported architecture" >&2; exit 1 ;;
 esac
 
-OUT="$ROOT_DIR/zig/zig-out/dmabuf"
-(cd "$ROOT_DIR/zig" && "${ZIG:-zig}" build -Dtarget="$ZIG_ARCH-linux-gnu" -Doptimize=Debug --prefix "$OUT")
+OUT="$ROOT_DIR/zzfx/zig-out/dmabuf"
+(cd "$ROOT_DIR/zzfx" && "${ZIG:-zig}" build -Dtarget="$ZIG_ARCH-linux-gnu" -Doptimize=Debug --prefix "$OUT")
 (cd "$ROOT_DIR" && CGO_ENABLED=0 GOOS=linux GOARCH="$GO_ARCH" \
-  go test -c -o "$OUT/zigdriver.test" ./internal/graphicsdriver/zigdriver)
+  go test -c -o "$OUT/zzfxdriver.test" ./internal/graphicsdriver/zzfxdriver)
 
 DIR="$(vm mktemp -d /tmp/ggfx-dmabuf.XXXXXX)"
 LOG="$(mktemp)"
 trap 'rm -f "$LOG"; vm sudo rm -rf "$DIR"' EXIT
 # The tests read the golden batches by their path in the repository.
-PKG="$DIR/internal/graphicsdriver/zigdriver"
-vm mkdir -p "$PKG" "$DIR/zig/tests/golden"
-limactl copy "$OUT/zigdriver.test" "$OUT/lib/libggfx_driver.so" "$VM:$PKG/"
-limactl copy "$ROOT_DIR"/zig/tests/golden/*.bin "$VM:$DIR/zig/tests/golden/"
+PKG="$DIR/internal/graphicsdriver/zzfxdriver"
+vm mkdir -p "$PKG" "$DIR/zzfx/tests/golden"
+limactl copy "$OUT/zzfxdriver.test" "$OUT/lib/libzzfx_driver.so" "$VM:$PKG/"
+limactl copy "$ROOT_DIR"/zzfx/tests/golden/*.bin "$VM:$DIR/zzfx/tests/golden/"
 
 # Root opens /dev/udmabuf and sw_sync. GGFX_DMABUF_STRICT makes a missing one a failure.
 set +e
-vm sudo env -C "$PKG" GGFX_DRIVER=zig GGFX_DRIVER_STRICT=1 GGFX_DMABUF_STRICT=1 \
-  GGFX_DRIVER_LIB="$PKG/libggfx_driver.so" \
+vm sudo env -C "$PKG" GGFX_DRIVER=zzfx GGFX_DRIVER_STRICT=1 GGFX_DMABUF_STRICT=1 \
+  GGFX_DRIVER_LIB="$PKG/libzzfx_driver.so" \
   VK_INSTANCE_LAYERS=VK_LAYER_KHRONOS_validation \
   VK_LAYER_ENABLES=VK_VALIDATION_FEATURE_ENABLE_SYNCHRONIZATION_VALIDATION_EXT \
-  timeout -s KILL 120 ./zigdriver.test "$@" 2>&1 | tee "$LOG"
+  timeout -s KILL 120 ./zzfxdriver.test "$@" 2>&1 | tee "$LOG"
 STATUS="${PIPESTATUS[0]}"
 set -e
 

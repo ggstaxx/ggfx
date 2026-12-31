@@ -41,7 +41,7 @@ import (
 // even, and it has no alpha: Opaque is ignored, and the image is opaque. A decoder that outputs
 // into a texture array (ArraySize > 1) must copy the frame to a shared texture of its own first.
 //
-// Note: Windows defaults to Direct3D 11 unless configured for D3D12 or built with -tags ggfxzig.
+// Note: Windows defaults to Direct3D 11 unless configured for D3D12 or built with -tags zzfx.
 // On D3D11, Opaque: true is supported natively for B8G8R8X8_UNORM only; passing Opaque: true for
 // B8G8R8A8_UNORM or R8G8B8A8_UNORM returns errors.ErrUnsupported (check
 // [github.com/ggstaxx/ggfx/host.QueryD3DExternalInfo] SupportsOpaqueSwizzle).

@@ -239,7 +239,7 @@ depth attachment is included in GPU memory accounting.
   - Metal (macOS `arm64` and `amd64`)
   - OpenGL 3.3 / OpenGL ES 3.0 / WebGL 2
   - Direct3D 11 and Direct3D 12 (Windows `amd64`, `arm64`, and `386`)
-- Native Zig driver (`zigdriver`, C ABI v3):
+- Native zzfx driver (`zzfxdriver`, C ABI v3):
   - Metal (macOS `arm64` and `amd64`)
   - Direct3D 12 (Windows `amd64` and `arm64`)
   - Vulkan (Linux `amd64` and `arm64`, gated on physical-device support for

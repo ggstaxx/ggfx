@@ -25,7 +25,7 @@ required on any platform.
 
 - macOS (`arm64`, `amd64`): Metal, OpenGL
 - Windows (`amd64`, `arm64`, `386`): DirectX 11/12 (feature level 11.0), OpenGL
-- Linux (`amd64`, `arm64`, `386`): OpenGL, plus Vulkan (`amd64`, `arm64`) via the native Zig driver
+- Linux (`amd64`, `arm64`, `386`): OpenGL, plus Vulkan (`amd64`, `arm64`) via the native zzfx driver
 - FreeBSD, NetBSD, OpenBSD: OpenGL
 - Browser: WebGL 2 via `GOOS=js GOARCH=wasm`
 
@@ -33,17 +33,17 @@ required on any platform.
 
 A second driver, written in Zig, draws with Metal on macOS, DirectX 12 on
 Windows and Vulkan on Linux (amd64 and arm64). ggfx loads it as a shared
-library without cgo. Build with the `ggfxzig` tag to make it the default; the
+library without cgo. Build with the `zzfx` tag to make it the default; the
 library is then embedded in the program:
 
 ```sh
-go build -tags ggfxzig ./...
+go build -tags zzfx ./...
 ```
 
-Add `ggfxnoembed` to leave the library out and ship it yourself, next to the
+Add `zzfxnoembed` to leave the library out and ship it yourself, next to the
 executable or at a path fixed at link time. The libraries are attached to each
 [release](https://github.com/ggstaxx/ggfx/releases). See
-[docs/zig-driver-design.md](docs/zig-driver-design.md#build-tags-and-the-embedded-library).
+[docs/zzfx-driver-design.md](docs/zzfx-driver-design.md#build-tags-and-the-embedded-library).
 
 ## License
 

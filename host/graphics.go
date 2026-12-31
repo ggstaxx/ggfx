@@ -42,11 +42,11 @@ const (
 	// graphics library of a viewer in another process.
 	GraphicsLibraryRemote GraphicsLibrary = GraphicsLibrary(render.GraphicsLibraryRemote)
 
-	// GraphicsLibraryVulkan represents the Vulkan graphics library (available via the Zig driver).
+	// GraphicsLibraryVulkan represents the Vulkan graphics library (available via the zzfx driver).
 	GraphicsLibraryVulkan GraphicsLibrary = GraphicsLibrary(render.GraphicsLibraryVulkan)
 )
 
-// DriverImplementation returns the active graphics driver implementation: "go", "zig", or
+// DriverImplementation returns the active graphics driver implementation: "go", "zzfx", or
 // "remote" for the driver of package remote; or "" before Init.
 func DriverImplementation() string {
 	return render.DriverImplementation()

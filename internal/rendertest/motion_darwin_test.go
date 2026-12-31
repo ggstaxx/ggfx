@@ -1294,7 +1294,7 @@ func TestSurfaceMotionFrames(t *testing.T) {
 }
 
 // TestSurfaceMotionResidentSprites checks GPU-resident keyed sprites and flip books on both
-// Go Metal and Zig Metal: uploading once, releasing CPU pixels, surviving brief cover/clear
+// Go Metal and zzfx Metal: uploading once, releasing CPU pixels, surviving brief cover/clear
 // transitions via bounded LRU caches, rendering accurately via CARenderer, rejecting missing
 // or mismatched-tint resident references atomically, and dropping residency when hidden.
 func TestSurfaceMotionResidentSprites(t *testing.T) {

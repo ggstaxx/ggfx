@@ -12,7 +12,7 @@
 // See the License for the specific language governing permissions and
 // limitations under the License.
 
-//go:build linux && ggfxzig
+//go:build linux && zzfx
 
 package ggfx_test
 
@@ -34,7 +34,7 @@ import (
 )
 
 // These tests import real NV12 DMA-BUFs, which the test makes from its own memory with udmabuf.
-// They need the Zig driver's Vulkan backend on a device that imports NV12, and a Linux with
+// They need the zzfx driver's Vulkan backend on a device that imports NV12, and a Linux with
 // /dev/udmabuf that the test may open (lavapipe offers the import only to who may). Where
 // something is missing they are skipped, or fail with GGFX_DMABUF_STRICT=1.
 

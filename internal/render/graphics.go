@@ -25,7 +25,7 @@ import (
 )
 
 var (
-	// driverImpl holds the active graphics driver implementation name ("go", "zig", or "remote").
+	// driverImpl holds the active graphics driver implementation name ("go", "zzfx", or "remote").
 	driverImpl atomic.Value
 
 	// driverFallbackMu protects driverFallbackErr and driverFallbackWarned.
@@ -53,7 +53,7 @@ func newGraphicsDriver(lib GraphicsLibrary, o *Options) (graphicsdriver.Graphics
 	}
 
 	origLib := lib
-	var envWantsZig bool
+	var envWantsZzfx bool
 	if lib == GraphicsLibraryAuto {
 		// Ebitengine's names are read too, for backward compatibility.
 		env := cmp.Or(os.Getenv("GGFX_GRAPHICS_LIBRARY"), os.Getenv("EBITENGINE_GRAPHICS_LIBRARY"), os.Getenv("EBITEN_GRAPHICS_LIBRARY"))
@@ -67,37 +67,37 @@ func newGraphicsDriver(lib GraphicsLibrary, o *Options) (graphicsdriver.Graphics
 			lib = GraphicsLibraryDirectX
 		case "metal":
 			lib = GraphicsLibraryMetal
-		case "zig":
-			envWantsZig = true
+		case "zzfx":
+			envWantsZzfx = true
 		case "vulkan":
 			lib = GraphicsLibraryVulkan
-			envWantsZig = true
+			envWantsZzfx = true
 		default:
 			return nil, 0, fmt.Errorf("render: an unsupported graphics library is specified by the environment variable: %s", env)
 		}
 	}
 
 	driverEnv := os.Getenv("GGFX_DRIVER")
-	useZig := false
+	useZzfx := false
 	switch driverEnv {
 	case "":
-		useZig = zigDefault || os.Getenv("GGFX_DRIVER_LIB") != "" || envWantsZig || lib == GraphicsLibraryVulkan
-	case "zig":
-		useZig = true
+		useZzfx = zzfxDefault || os.Getenv("GGFX_DRIVER_LIB") != "" || envWantsZzfx || lib == GraphicsLibraryVulkan
+	case "zzfx":
+		useZzfx = true
 	case "go":
-		useZig = false
+		useZzfx = false
 	default:
 		return nil, 0, fmt.Errorf("render: an unsupported driver implementation is specified by GGFX_DRIVER: %s", driverEnv)
 	}
 
 	if lib == GraphicsLibraryOpenGL {
-		useZig = false
+		useZzfx = false
 	}
 
-	if useZig {
-		g, resolvedLib, err := newZigGraphicsDriver(lib, o)
+	if useZzfx {
+		g, resolvedLib, err := newZzfxGraphicsDriver(lib, o)
 		if err == nil {
-			driverImpl.Store("zig")
+			driverImpl.Store("zzfx")
 			return g, resolvedLib, nil
 		}
 		if os.Getenv("GGFX_DRIVER_STRICT") == "1" {
@@ -109,7 +109,7 @@ func newGraphicsDriver(lib GraphicsLibrary, o *Options) (graphicsdriver.Graphics
 		driverFallbackWarned = true
 		driverFallbackMu.Unlock()
 		if shouldWarn {
-			fmt.Fprintf(os.Stderr, "ggfx: zig driver unavailable, falling back: %v\n", err)
+			fmt.Fprintf(os.Stderr, "ggfx: zzfx driver unavailable, falling back: %v\n", err)
 		}
 		if lib == GraphicsLibraryVulkan && origLib == GraphicsLibraryAuto {
 			lib = GraphicsLibraryAuto

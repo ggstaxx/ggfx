@@ -272,6 +272,15 @@ func TestNV12ImageOwnsBothPlanes(t *testing.T) {
 // An NV12 image that is collected without being deallocated has both planes disposed, by the one
 // cleanup of the image.
 func TestNV12ImageIsCleanedUpWhenCollected(t *testing.T) {
+	// Drain any GC cleanups and deferred deallocations left by preceding tests before
+	// snapshotting the baseline backend count so FlushDeferredForTesting below only removes
+	// backends created by this test.
+	ensureGC()
+	atlas.FlushDeferredForTesting()
+	ensureGC()
+	atlas.FlushDeferredForTesting()
+	flushAtlasCommands(t)
+
 	backends := atlas.BackendCountForTesting()
 	p := &nv12Planes{}
 	var released, deallocated atomic.Int64

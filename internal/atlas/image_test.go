@@ -953,6 +953,7 @@ func ensureGC() {
 }
 
 func TestGC(t *testing.T) {
+	t.Cleanup(atlas.FlushDeferredForTesting)
 	img := atlas.NewImage(16, 16, atlas.ImageTypeRegular)
 	img.WritePixels(render.GraphicsDriver(), make([]byte, 4*16*16), image.Rect(0, 0, 16, 16))
 

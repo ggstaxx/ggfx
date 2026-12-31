@@ -90,6 +90,7 @@ func TestImageDrawTwice(t *testing.T) {
 }
 
 func TestGCShader(t *testing.T) {
+	t.Cleanup(atlas.FlushDeferredForTesting)
 	s := atlas.NewShader(etesting.ShaderProgramFill(0xff, 0xff, 0xff, 0xff), "")
 
 	// Use the shader to initialize it.

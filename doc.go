@@ -17,7 +17,7 @@
 //
 // ggfx has no windows. A window system drives it through package host: it initializes the
 // renderer, makes a surface of each window's native view, and draws a frame to the surface's
-// screen and presents it. ggwd (github.com/ironpark/ggwd) is the window system ggui uses.
+// screen and presents it. ggwd (github.com/ggstaxx/ggwd) is the window system ggui uses.
 //
 // Images can be made and drawn to at any time from any goroutine. Draws made outside a frame run
 // in the next frame, on a between-frame pixel read, or on host.Trim. Reading pixels works inside

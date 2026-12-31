@@ -233,7 +233,7 @@ block. See `docs/shaders.md`.
 ## The window system moved to ggwd
 
 ggfx is a renderer. The window system moved to its own repository,
-[ggwd](https://github.com/ironpark/ggwd): `Run`, `Window`, the events, keys, mouse buttons,
+[ggwd](https://github.com/ggstaxx/ggwd): `Run`, `Window`, the events, keys, mouse buttons,
 cursor, clipboard, monitors, color mode, `RunOnMainThread`, `Wake`, `exp/textinput`,
 `internal/ui`, `internal/glfw`, `internal/hook`, `internal/file`, `internal/colormode` and
 `internal/exeicon`. It keeps copies of `internal/thread` and `internal/winver`, which the drivers

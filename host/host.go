@@ -14,7 +14,7 @@
 
 // Package host is the renderer's API for a window system: it initializes the renderer, makes
 // surfaces of the windows' native views, and draws and presents frames on them. An app draws with
-// ggfx and does not need host; ggwd (github.com/ironpark/ggwd) is a window system that does.
+// ggfx and does not need host; ggwd (github.com/ggstaxx/ggwd) is a window system that does.
 //
 // An iteration of a window system's loop goes:
 //

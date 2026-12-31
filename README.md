@@ -9,7 +9,7 @@ shader language with WGSL compiled by [naga](https://github.com/gogpu/naga),
 and drops audio, mobile and console support. It no longer follows
 Ebitengine.
 
-ggfx has no windows. [ggwd](https://github.com/ironpark/ggwd) is the window
+ggfx has no windows. [ggwd](https://github.com/ggstaxx/ggwd) is the window
 system ggui uses, and it drives ggfx through the public renderer API in
 package `host` alone.
 

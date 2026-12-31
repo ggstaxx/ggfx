@@ -358,6 +358,96 @@ type batchRolledBackError struct{}
 func (batchRolledBackError) Error() string         { return "batch rolled back" }
 func (batchRolledBackError) BatchRolledBack() bool { return true }
 
+// nonRollbackEndError is a driver error returned by End after the batch has already committed on
+// the GPU (e.g. a post-commit DirectComposition or main-thread present failure).
+type nonRollbackEndError struct{}
+
+func (nonRollbackEndError) Error() string         { return "post-commit present error" }
+func (nonRollbackEndError) BatchRolledBack() bool { return false }
+
+// Regression test for [H-07]: when End returns a recoverable error that explicitly reports
+// BatchRolledBack() == false (such as zzfxdriver's post-commit composition/present errors),
+// settleRollback must not destroy or invalidate live committed images from that batch.
+func TestNonRollbackEndErrorPreservesCommittedImages(t *testing.T) {
+	h := newFaultHarness(t, false)
+	drv := h.driver
+	written := NewImage(4, 4, nil, "written")
+	page := NewImage(8, 8, nil, "page")
+	sh := NewShader(faultHarnessShaderIR(), "sh")
+	if err := FlushCommands(drv, graphicsdriver.FlushModeIntermediate); err != nil {
+		t.Fatal(err)
+	}
+
+	drv.setHooks(faultHooks{End: func(graphicsdriver.FlushMode) error {
+		return errors.Join(nonRollbackEndError{}, errors.New("secondary detail"))
+	}})
+	written.WritePixels(drv, makeFilledManagedBytes(4*4*4, 1), image.Rect(0, 0, 4, 4))
+	copyQuad(page, written, image.Rect(0, 0, 4, 4), sh)
+	err := FlushCommands(drv, graphicsdriver.FlushModePresent)
+	drv.setHooks(faultHooks{})
+	if !errors.Is(err, nonRollbackEndError{}) {
+		t.Fatalf("FlushCommands err = %v, want nonRollbackEndError", err)
+	}
+	if written.IsInvalidated() || written.state != proxyLive {
+		t.Errorf("committed written image invalidated on non-rollback End error: invalidated=%v state=%v", written.IsInvalidated(), written.state)
+	}
+	if page.IsInvalidated() || page.state != proxyLive {
+		t.Errorf("committed copied page invalidated on non-rollback End error: invalidated=%v state=%v", page.IsInvalidated(), page.state)
+	}
+}
+
+// Regression test for [H-08]: DrawQuadsOrInvalidate must invalidate its destination both when
+// skipped/rejected individually and when a transactional batch rolls back, matching
+// DrawTrianglesOrInvalidate.
+func TestDrawQuadsOrInvalidateMarksDestinationLost(t *testing.T) {
+	t.Run("rejected draw", func(t *testing.T) {
+		h := newFaultHarness(t, false)
+		drv := h.driver
+		dst := NewImage(8, 8, nil, "stencil-quad-dst")
+		sh := NewShader(faultHarnessShaderIR(), "sh")
+		if err := FlushCommands(drv, graphicsdriver.FlushModeIntermediate); err != nil {
+			t.Fatal(err)
+		}
+
+		drawErr := errors.New("quad draw rejected")
+		drv.setHooks(faultHooks{DrawTriangles: func(graphicsdriver.Image, [graphics.ShaderSrcImageCount]graphicsdriver.Image, graphicsdriver.Shader, []graphicsdriver.DstRegion) error {
+			return drawErr
+		}})
+		quads := []graphics.QuadInstance{{DstX0: 0, DstY0: 0, DstX1: 8, DstY1: 8, ColorA: 1}}
+		dst.DrawQuadsOrInvalidate([graphics.ShaderSrcImageCount]*Image{}, quads, graphicsdriver.BlendCopy, image.Rect(0, 0, 8, 8), [graphics.ShaderSrcImageCount]image.Rectangle{}, sh, nil)
+		err := FlushCommands(drv, graphicsdriver.FlushModeIntermediate)
+		drv.setHooks(faultHooks{})
+		if !errors.Is(err, drawErr) {
+			t.Fatalf("FlushCommands err = %v, want %v", err, drawErr)
+		}
+		if !dst.IsInvalidated() {
+			t.Error("destination of rejected DrawQuadsOrInvalidate is not invalidated")
+		}
+	})
+
+	t.Run("rolled-back batch", func(t *testing.T) {
+		h := newFaultHarness(t, false)
+		drv := h.driver
+		dst := NewImage(8, 8, nil, "stencil-quad-rb")
+		sh := NewShader(faultHarnessShaderIR(), "sh")
+		if err := FlushCommands(drv, graphicsdriver.FlushModeIntermediate); err != nil {
+			t.Fatal(err)
+		}
+
+		drv.setHooks(faultHooks{End: func(graphicsdriver.FlushMode) error { return batchRolledBackError{} }})
+		quads := []graphics.QuadInstance{{DstX0: 0, DstY0: 0, DstX1: 8, DstY1: 8, ColorA: 1}}
+		dst.DrawQuadsOrInvalidate([graphics.ShaderSrcImageCount]*Image{}, quads, graphicsdriver.BlendCopy, image.Rect(0, 0, 8, 8), [graphics.ShaderSrcImageCount]image.Rectangle{}, sh, nil)
+		err := FlushCommands(drv, graphicsdriver.FlushModeIntermediate)
+		drv.setHooks(faultHooks{})
+		if !errors.Is(err, batchRolledBackError{}) {
+			t.Fatalf("FlushCommands err = %v, want batchRolledBackError", err)
+		}
+		if !dst.IsInvalidated() {
+			t.Error("destination of rolled-back DrawQuadsOrInvalidate is not invalidated")
+		}
+	})
+}
+
 // A transactional driver that rolls back a whole batch loses every write and copy in it, not only
 // the creations: their destinations are invalidated rather than left looking valid. A plain draw
 // only misses from its destination.
@@ -702,7 +792,7 @@ func TestMidFlushRollbackAbortsCallbacksAndLatchesBatchFailed(t *testing.T) {
 	})
 }
 
-// transactionalGeometryDriver models zigdriver's transactional batch semantics: a rollback sets
+// transactionalGeometryDriver models zzfxdriver's transactional batch semantics: a rollback sets
 // verticesLost and quadsLost, causing subsequent DrawTriangles/DrawQuads to fail until
 // SetVertices/SetQuadInstances are re-issued.
 type transactionalGeometryDriver struct {

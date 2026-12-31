@@ -691,12 +691,11 @@ func (i *Image) disposeExternal() {
 		}
 		return
 	}
-	// The backing waits for the open generation, in which it is disposed, as well as for the
-	// last one that read it: a disposal runs between Begin and End, so that the End of its own
-	// frame is what lets go of a backing whose reads completed long ago.
+	// Every GPU use marks res.maxUsedGen before recording, so once planeRefs reaches 0 no further
+	// reads can occur and the backing only needs res.maxUsedGen to retire.
 	g.retiredExternal = append(g.retiredExternal, retiredExternal{
 		res:       res,
-		retireGen: max(g.gen, res.maxUsedGen),
+		retireGen: res.maxUsedGen,
 	})
 	g.reclaimRetiredExternal()
 }

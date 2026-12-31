@@ -143,6 +143,11 @@ func fillPath(dst *ggfx.Image, path *Path, stroke *AddStrokeOptions, fillOptions
 	}
 
 	bounds := dst.Bounds()
+	if rimg := imageHooks.Render(dst); rimg == nil || rimg.IsDisposed() {
+		return
+	} else if rimg.IsExternal() {
+		panic("vector: cannot draw into an external image")
+	}
 	if bounds.Empty() || !pathHasValidOps(path) {
 		return
 	}

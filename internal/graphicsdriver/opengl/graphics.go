@@ -175,8 +175,8 @@ func (g *Graphics) present() (retErr error) {
 		if !s.drawn {
 			continue
 		}
-		s.drawn = false
 		if s.presenter == nil || s.screen == nil || s.hidden.Load() {
+			s.drawn = false
 			continue
 		}
 		if !switched {
@@ -223,6 +223,7 @@ func (g *Graphics) present() (retErr error) {
 		if err := s.presenter.SwapBuffers(); err != nil {
 			return err
 		}
+		s.drawn = false
 		presented = true
 	}
 	if !flushed && g.initialized && flushOnEnd {

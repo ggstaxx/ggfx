@@ -2237,7 +2237,7 @@ func TestEndFailureDemotesUncommittedImagesAndAbortsCallbacks(t *testing.T) {
 	endErr := errors.New("recoverable End batch rollback")
 	drv.setHooks(faultHooks{
 		End: func(mode graphicsdriver.FlushMode) error {
-			// Simulate zigdriver marking only the uncommitted batch's image as createFailed.
+			// Simulate zzfxdriver marking only the uncommitted batch's image as createFailed.
 			if fi, ok := imgDeferred.image.(*faultImage); ok && fi != nil {
 				fi.createFailed.Store(true)
 				// Also simulate rollback of native resource count.

@@ -331,6 +331,9 @@ func (e *enc) rect(r image.Rectangle) {
 
 // bytes appends an array.
 func (e *enc) bytes(p []byte) {
+	if uint64(len(p)) > math.MaxUint32 {
+		panic(fmt.Sprintf("remote: encoded byte slice length %d exceeds uint32", len(p)))
+	}
 	n := len(e.b)
 	pad := (-n) & 3
 	total := 4 + pad + len(p)

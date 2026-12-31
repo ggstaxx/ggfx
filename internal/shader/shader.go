@@ -54,12 +54,16 @@ const (
 	// Strict untrusted shader compilation limits (CompileUntrusted, e.g. for remote streams).
 	// MaxUntrustedUserUniformBytes (16 KiB, or 1024 vec4f) matches the smallest guaranteed uniform
 	// block size across all supported graphics APIs (OpenGL 3.3 / GLES 3.0 / WebGL 2 / Vulkan).
+	MaxUntrustedSourceBytes             = 256 * 1024
 	MaxUntrustedUserUniformBytes        = 16 * 1024
 	MaxUntrustedUserUniformDwords       = MaxUntrustedUserUniformBytes / 4
 	MaxUntrustedAggregateBytes          = 64 * 1024
 	MaxUntrustedAggregateElements       = MaxUntrustedAggregateBytes
 	MaxUntrustedModuleAggregateBytes    = 1024 * 1024
 	MaxUntrustedModuleAggregateElements = MaxUntrustedModuleAggregateBytes
+	MaxUntrustedExpandedStmts           = 16384
+	MaxUntrustedExpandedLocalBytes      = 1024 * 1024
+	MaxUntrustedLoopDepth               = 8
 
 	// maxUniformTypeDepth bounds composite (array/struct) nesting in a user uniform block and in
 	// shader aggregates so type checking stays strictly bounded even for deeply nested arrays.
@@ -68,12 +72,16 @@ const (
 )
 
 type compileLimits struct {
+	maxSourceBytes             int
 	maxUserUniformBytes        uint64
 	maxUserUniformDwords       uint64
 	maxAggregateBytes          uint64
 	maxAggregateElements       uint64
 	maxModuleAggregateBytes    uint64
 	maxModuleAggregateElements uint64
+	maxExpandedStmts           uint64
+	maxExpandedLocalBytes      uint64
+	maxLoopDepth               uint64
 
 	// untrusted marks the shader as untrusted: its image loads are bounds-checked when it is
 	// translated. See Program.untrusted.
@@ -90,12 +98,16 @@ var (
 		maxModuleAggregateElements: MaxModuleAggregateElements,
 	}
 	untrustedCompileLimits = compileLimits{
+		maxSourceBytes:             MaxUntrustedSourceBytes,
 		maxUserUniformBytes:        MaxUntrustedUserUniformBytes,
 		maxUserUniformDwords:       MaxUntrustedUserUniformDwords,
 		maxAggregateBytes:          MaxUntrustedAggregateBytes,
 		maxAggregateElements:       MaxUntrustedAggregateElements,
 		maxModuleAggregateBytes:    MaxUntrustedModuleAggregateBytes,
 		maxModuleAggregateElements: MaxUntrustedModuleAggregateElements,
+		maxExpandedStmts:           MaxUntrustedExpandedStmts,
+		maxExpandedLocalBytes:      MaxUntrustedExpandedLocalBytes,
+		maxLoopDepth:               MaxUntrustedLoopDepth,
 		untrusted:                  true,
 	}
 )
@@ -215,6 +227,9 @@ func CompileUntrusted3D(src []byte, textureCount int) (*Program, error) {
 }
 
 func compile(src []byte, textureCount int, is3D bool, lim compileLimits) (*Program, error) {
+	if lim.maxSourceBytes > 0 && len(src) > lim.maxSourceBytes {
+		return nil, fmt.Errorf("shader: source size %d exceeds maximum %d bytes", len(src), lim.maxSourceBytes)
+	}
 	var prelude string
 	if is3D {
 		prelude = Prelude3D(textureCount)
@@ -868,6 +883,146 @@ func (p *Program) validateModuleTypes(lim compileLimits) error {
 	}
 	for i := range p.Module.EntryPoints {
 		if err := checkFunc(&p.Module.EntryPoints[i].Function); err != nil {
+			return err
+		}
+	}
+	if lim.untrusted {
+		if err := p.validateUntrustedCallGraph(&checker, lim); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// validateUntrustedCallGraph bounds transitive inlined statement count, inlined local variable
+// storage, and call+loop nesting depth reachable from every entry point so a tiny non-recursive
+// call DAG ("inlining bomb") or deeply nested loop cannot exhaust backend GPU compilers.
+func (p *Program) validateUntrustedCallGraph(checker *uniformTypeChecker, lim compileLimits) error {
+	type fnCost struct {
+		stmts      uint64
+		localBytes uint64
+		loopDepth  uint64
+	}
+	nFuncs := len(p.Module.Functions)
+	costs := make([]fnCost, nFuncs)
+	state := make([]uint8, nFuncs) // 0=unvisited, 1=visiting, 2=done
+
+	addCapped := func(a, b, capVal uint64) (uint64, bool) {
+		sum, carry := bits.Add64(a, b, 0)
+		if carry != 0 || sum > capVal {
+			return 0, false
+		}
+		return sum, true
+	}
+
+	var measureFunc func(fn *ir.Function) (fnCost, error)
+	measureHandle := func(h ir.FunctionHandle) (fnCost, error) {
+		idx := int(h)
+		if idx < 0 || idx >= nFuncs {
+			return fnCost{}, fmt.Errorf("shader: invalid function handle %d", h)
+		}
+		switch state[idx] {
+		case 2:
+			return costs[idx], nil
+		case 1:
+			return fnCost{}, errors.New("shader: recursive function call is not supported")
+		}
+		state[idx] = 1
+		c, err := measureFunc(&p.Module.Functions[idx])
+		if err != nil {
+			return fnCost{}, err
+		}
+		costs[idx] = c
+		state[idx] = 2
+		return c, nil
+	}
+
+	var walkBlock func(blk ir.Block, curLoopDepth uint64, acc *fnCost) error
+	walkBlock = func(blk ir.Block, curLoopDepth uint64, acc *fnCost) error {
+		for i := range blk {
+			var ok bool
+			acc.stmts, ok = addCapped(acc.stmts, 1, lim.maxExpandedStmts)
+			if !ok {
+				return fmt.Errorf("shader: expanded statement count exceeds maximum %d", lim.maxExpandedStmts)
+			}
+			switch k := blk[i].Kind.(type) {
+			case ir.StmtBlock:
+				if err := walkBlock(k.Block, curLoopDepth, acc); err != nil {
+					return err
+				}
+			case ir.StmtIf:
+				if err := walkBlock(k.Accept, curLoopDepth, acc); err != nil {
+					return err
+				}
+				if err := walkBlock(k.Reject, curLoopDepth, acc); err != nil {
+					return err
+				}
+			case ir.StmtSwitch:
+				for ci := range k.Cases {
+					if err := walkBlock(k.Cases[ci].Body, curLoopDepth, acc); err != nil {
+						return err
+					}
+				}
+			case ir.StmtLoop:
+				nextDepth := curLoopDepth + 1
+				if nextDepth > lim.maxLoopDepth {
+					return fmt.Errorf("shader: loop nesting depth exceeds maximum %d", lim.maxLoopDepth)
+				}
+				if nextDepth > acc.loopDepth {
+					acc.loopDepth = nextDepth
+				}
+				if err := walkBlock(k.Body, nextDepth, acc); err != nil {
+					return err
+				}
+				if err := walkBlock(k.Continuing, nextDepth, acc); err != nil {
+					return err
+				}
+			case ir.StmtCall:
+				callee, err := measureHandle(k.Function)
+				if err != nil {
+					return err
+				}
+				acc.stmts, ok = addCapped(acc.stmts, callee.stmts, lim.maxExpandedStmts)
+				if !ok {
+					return fmt.Errorf("shader: expanded statement count exceeds maximum %d", lim.maxExpandedStmts)
+				}
+				acc.localBytes, ok = addCapped(acc.localBytes, callee.localBytes, lim.maxExpandedLocalBytes)
+				if !ok {
+					return fmt.Errorf("shader: expanded local variable size exceeds maximum %d bytes", lim.maxExpandedLocalBytes)
+				}
+				totalLoopDepth, ok := addCapped(curLoopDepth, callee.loopDepth, lim.maxLoopDepth)
+				if !ok {
+					return fmt.Errorf("shader: loop nesting depth exceeds maximum %d", lim.maxLoopDepth)
+				}
+				if totalLoopDepth > acc.loopDepth {
+					acc.loopDepth = totalLoopDepth
+				}
+			}
+		}
+		return nil
+	}
+
+	measureFunc = func(fn *ir.Function) (fnCost, error) {
+		var c fnCost
+		for i := range fn.LocalVars {
+			m, err := checker.measure(fn.LocalVars[i].Type, 0)
+			if err != nil {
+				return fnCost{}, err
+			}
+			var ok bool
+			c.localBytes, ok = addCapped(c.localBytes, m.size, lim.maxExpandedLocalBytes)
+			if !ok {
+				return fnCost{}, fmt.Errorf("shader: expanded local variable size exceeds maximum %d bytes", lim.maxExpandedLocalBytes)
+			}
+		}
+		if err := walkBlock(fn.Body, 0, &c); err != nil {
+			return fnCost{}, err
+		}
+		return c, nil
+	}
+
+	for i := range p.Module.EntryPoints {
+		if _, err := measureFunc(&p.Module.EntryPoints[i].Function); err != nil {
 			return err
 		}
 	}

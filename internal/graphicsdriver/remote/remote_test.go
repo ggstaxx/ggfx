@@ -3142,7 +3142,7 @@ func TestNewImageAndScreenValidation(t *testing.T) {
 }
 
 // pinningIndicesDriver retains every indices slice passed to SetVertices without copying,
-// simulating zigdriver's runtime.Pinner pinning slices until batch End.
+// simulating zzfxdriver's runtime.Pinner pinning slices until batch End.
 type pinningIndicesDriver struct {
 	*fakedriver.Graphics
 	pinned [][]uint32
@@ -3728,6 +3728,85 @@ fn fragment(v: Vertex) -> vec4f { return v.color * u.Tint; }
 			}
 		}
 	})
+}
+
+func TestReplayUniformVersionInvalidatedOnNewBytesAndZeroIndexDraw(t *testing.T) {
+	pUser, err := shader.CompileUser([]byte(userShader))
+	if err != nil {
+		t.Fatal(err)
+	}
+	u1 := uniformsFor(pUser, screenW, screenH, 1)
+	u2 := uniformsFor(pUser, screenW, screenH, 2)
+	u2[0] ^= 0x1 // distinct internal dword too
+	u3 := uniformsFor(pUser, screenW, screenH, 3)
+	u3[0] ^= 0x2
+
+	var e enc
+	e.startBatch()
+	e.u8(opNewScreenImage)
+	e.u32(1)
+	e.u32(1)
+	e.u32(screenW)
+	e.u32(screenH)
+	e.u8(opNewShader)
+	e.u32(2)
+	e.u32(uint32(pUser.TextureCount))
+	e.bytes(pUser.Source)
+	vs, is := quads(1)
+	e.u8(opSetVertices)
+	e.f32s(vs)
+	e.u32s(is)
+
+	emit := func(indexCount uint32, flags uint8, intVer, userVer uint64, payload []uint32) {
+		e.u8(opDrawTriangles)
+		e.u32(1)
+		for range graphics.ShaderSrcImageCount {
+			e.u32(0)
+		}
+		e.u32(2)
+		e.u32(1)
+		e.rect(image.Rect(0, 0, 10, 10))
+		e.u32(indexCount)
+		e.u32(0)
+		b := graphicsdriver.BlendSourceOver
+		e.u8(uint8(b.BlendFactorSourceRGB))
+		e.u8(uint8(b.BlendFactorSourceAlpha))
+		e.u8(uint8(b.BlendFactorDestinationRGB))
+		e.u8(uint8(b.BlendFactorDestinationAlpha))
+		e.u8(uint8(b.BlendOperationRGB))
+		e.u8(uint8(b.BlendOperationAlpha))
+		e.u8(flags)
+		e.u64(intVer)
+		e.u64(userVer)
+		if flags != drawUniformKnownFlags {
+			e.u32s(payload)
+		}
+	}
+
+	// Draw 0: initial uniforms u1 with app versions (3, 7).
+	emit(6, 0, 3, 7, u1)
+	// Draw 1: DIFFERENT bytes u2 with the SAME app versions (3, 7) -> must mint fresh versions.
+	emit(6, 0, 3, 7, u2)
+	// Draw 2: zero-index draw overwrites cached uniforms with u3 under same app versions (3, 7).
+	emit(0, 0, 3, 7, u3)
+	// Draw 3: reuses cached uniforms u3 under same app versions (3, 7) -> must mint fresh versions.
+	emit(6, drawUniformKnownFlags, 3, 7, nil)
+
+	drv := &versionCaptureDriver{Graphics: fakedriver.New()}
+	r := NewReplayer()
+	defer r.Dispose()
+	if _, err := r.Replay(drv, v2Batch(&e, Header{Screen: 1, Width: screenW, Height: screenH}), newTarget(drv.Graphics)); err != nil {
+		t.Fatal(err)
+	}
+	if len(drv.seen) != 3 {
+		t.Fatalf("got %d driver draws, want 3 (zero-index draw short-circuited)", len(drv.seen))
+	}
+	if drv.seen[1].Internal == drv.seen[0].Internal || drv.seen[1].User == drv.seen[0].User {
+		t.Errorf("fresh uniform bytes with repeated app versions aliased driver versions: %+v vs %+v", drv.seen[0], drv.seen[1])
+	}
+	if drv.seen[2].Internal == drv.seen[1].Internal || drv.seen[2].User == drv.seen[1].User {
+		t.Errorf("zero-index draw uniform overwrite followed by reuse aliased driver versions: %+v vs %+v", drv.seen[1], drv.seen[2])
+	}
 }
 
 func FuzzReplay(f *testing.F) {

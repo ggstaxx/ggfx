@@ -81,7 +81,7 @@ func newShader(src []byte, name string) (*Shader, error) {
 // created from it panics ([Uniforms.Reset] continues to zero its buffer). Calling Dispose more
 // than once is a no-op.
 func (s *Shader) Dispose() {
-	if s.shader == nil {
+	if s == nil || s.shader == nil {
 		return
 	}
 	s.shader.Deallocate()
@@ -89,7 +89,7 @@ func (s *Shader) Dispose() {
 }
 
 func (s *Shader) isDisposed() bool {
-	return s.shader == nil
+	return s == nil || s.shader == nil
 }
 
 // Deallocate releases the shader's GPU state while leaving the shader reusable.
@@ -102,7 +102,7 @@ func (s *Shader) isDisposed() bool {
 //
 // If the shader is disposed, Deallocate does nothing.
 func (s *Shader) Deallocate() {
-	if s.shader == nil {
+	if s == nil || s.shader == nil {
 		return
 	}
 	s.shader.Deallocate()

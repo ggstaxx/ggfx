@@ -385,6 +385,7 @@ type extRecord12 struct {
 	waitQueued     bool
 
 	usedInCurrentList bool
+	everSubmitted     bool
 	lastUsedSerial    uint64
 	stamped           bool
 	retireSerial      uint64
@@ -809,8 +810,15 @@ func (g *graphics12) Close() error {
 				errs = append(errs, waitErr)
 			}
 			if !confirmed {
-				// GPU completion could not be confirmed; abandon COM teardown to avoid GPU UAF,
-				// but dispatch all remaining external release callbacks outside any lock.
+				// GPU completion could not be confirmed; latch device lost so any post-Close
+				// call cannot wait indefinitely on the stalled queue, abandon COM teardown to
+				// avoid GPU UAF, and dispatch all remaining external release callbacks outside
+				// any lock.
+				if waitErr != nil {
+					_ = g.loseDevice(waitErr)
+				} else {
+					_ = g.loseDevice(errors.New("directx: GPU idle not confirmed on Close"))
+				}
 				cbs := g.drainExternalResources(false)
 				g.extDispatcher.Dispatch(cbs)
 				// The trees are no GPU resources: releasing them only takes the windows' contents away.
@@ -1126,6 +1134,14 @@ func (s *surface12) FlipsY() bool { return true }
 // between Begin and End.
 func (s *surface12) Dispose() {
 	g := s.graphics
+	if g.closed {
+		s.drawn = false
+		if s.tree != nil {
+			s.hooks.drop(s.tree)
+		}
+		s.releaseTree()
+		return
+	}
 	g.surfaces = slices.DeleteFunc(g.surfaces, func(t *surface12) bool { return t == s })
 	s.drawn = false
 	if s.tree != nil {
@@ -1168,6 +1184,7 @@ func (g *graphics12) updateSwapChain(s *surface12, width, height int) error {
 		return errors.New("directx: the window handle is not initialized yet")
 	}
 
+	createdHeap := false
 	if s.rtvDescriptorHeap == nil {
 		h, err := g.device.CreateDescriptorHeap(&_D3D12_DESCRIPTOR_HEAP_DESC{
 			Type:           _D3D12_DESCRIPTOR_HEAP_TYPE_RTV,
@@ -1185,9 +1202,15 @@ func (g *graphics12) updateSwapChain(s *surface12, width, height int) error {
 		}
 		s.rtvDescriptorHeap = h
 		s.rtvStart = start
+		createdHeap = true
 	}
 
 	if err := g.updateSwapChainImpl(s, width, height); err != nil {
+		if createdHeap && s.rtvDescriptorHeap != nil {
+			s.rtvDescriptorHeap.Release()
+			s.rtvDescriptorHeap = nil
+			s.rtvStart = _D3D12_CPU_DESCRIPTOR_HANDLE{}
+		}
 		return err
 	}
 
@@ -1736,7 +1759,12 @@ func (g *graphics12) submitDrawCommandList() error {
 		g.pendingExtFenceWaits = g.pendingExtFenceWaits[:0]
 	}
 
-	// 4. Execute the command list.
+	// 4. Execute the command list. Mark active external records as submitted before executing
+	// so that even if Signal(retireFence) fails below, disposeExternalImage never immediately
+	// releases COM resources while the submitted command list may still be executing on the GPU.
+	for _, rec := range g.activeExtImages {
+		rec.everSubmitted = true
+	}
 	g.commandQueue.ExecuteCommandLists([]*_ID3D12GraphicsCommandList{g.drawCommandList})
 
 	// 5. Signal dedicated monotonic retireFence whenever external images were used in this list
@@ -2481,8 +2509,8 @@ func (g *graphics12) NewExternalD3DTextureImage(desc graphicsdriver.D3DSharedTex
 	if g.device == nil || g.retireFence == nil {
 		return none, errors.New("directx: D3D12 device is not initialized")
 	}
-	if desc.Handle == 0 {
-		return none, errors.New("directx: D3D shared texture handle must be non-zero")
+	if err := graphicsdriver.ValidateD3DSharedTextureDesc(desc); err != nil {
+		return none, err
 	}
 
 	rawRes, err := g.device.OpenSharedHandle(windows.Handle(desc.Handle), &_IID_ID3D12Resource)
@@ -2696,6 +2724,9 @@ func (g *graphics12) disposeExternalImage(img *image12) {
 	}
 	img.ext = nil
 	img.texture = nil
+	if g.closed {
+		return
+	}
 
 	rec.planeRefs--
 	if rec.planeRefs > 0 {
@@ -2713,7 +2744,14 @@ func (g *graphics12) disposeExternalImage(img *image12) {
 	}
 
 	if rec.lastUsedSerial == 0 {
-		// Never referenced by any command list; release immediately.
+		if rec.everSubmitted {
+			// Submitted to the GPU but Signal(retireFence) failed before stamping a serial;
+			// defer COM teardown to Close() rather than risking a GPU UAF.
+			rec.stamped = false
+			g.retiredExternal = append(g.retiredExternal, rec)
+			return
+		}
+		// Never referenced by any submitted command list; release immediately.
 		g.invalidateExtResourceSRV(rec.resource)
 		rec.releaseCOM()
 		g.extDispatcher.DispatchOne(rec.takeCallback())
@@ -2776,27 +2814,34 @@ func (g *graphics12) signalAndWaitTimeout(timeout time.Duration) (confirmedIdleO
 	if err := g.commandQueue.Signal(g.fences[g.frameIndex], fv); err != nil {
 		return g.isDeviceRemoved(err), err
 	}
-	if completed := g.fences[g.frameIndex].GetCompletedValue(); completed == math.MaxUint64 {
-		return true, deviceLostError{err: _DXGI_ERROR_DEVICE_REMOVED}
-	} else if completed >= fv {
-		return true, nil
-	}
-	if err := g.fences[g.frameIndex].SetEventOnCompletion(fv, g.fenceWaitEvent); err != nil {
-		return g.isDeviceRemoved(err), err
-	}
-	timeoutMs := uint32(max(timeout.Milliseconds(), 1))
-	ev, err := windows.WaitForSingleObject(g.fenceWaitEvent, timeoutMs)
-	if err != nil {
-		return g.isDeviceRemoved(err), err
-	}
-	if ev == windows.WAIT_OBJECT_0 {
-		completed := g.fences[g.frameIndex].GetCompletedValue()
-		if completed == math.MaxUint64 || g.isDeviceRemoved(nil) {
+	deadline := time.Now().Add(timeout)
+	for {
+		if completed := g.fences[g.frameIndex].GetCompletedValue(); completed == math.MaxUint64 {
 			return true, deviceLostError{err: _DXGI_ERROR_DEVICE_REMOVED}
-		}
-		if completed >= fv {
+		} else if completed >= fv {
 			return true, nil
 		}
+		rem := time.Until(deadline)
+		if rem <= 0 {
+			break
+		}
+		if err := g.fences[g.frameIndex].SetEventOnCompletion(fv, g.fenceWaitEvent); err != nil {
+			return g.isDeviceRemoved(err), err
+		}
+		timeoutMs := uint32(max((rem+time.Millisecond-1)/time.Millisecond, 1))
+		ev, err := windows.WaitForSingleObject(g.fenceWaitEvent, timeoutMs)
+		if err != nil {
+			return g.isDeviceRemoved(err), err
+		}
+		if ev == windows.WAIT_OBJECT_0 {
+			if g.isDeviceRemoved(nil) {
+				return true, deviceLostError{err: _DXGI_ERROR_DEVICE_REMOVED}
+			}
+			// Loop to re-check GetCompletedValue in case the shared auto-reset event woke on a
+			// stale prior signal before fv completed.
+			continue
+		}
+		break
 	}
 	if g.isDeviceRemoved(nil) {
 		return true, deviceLostError{err: _DXGI_ERROR_DEVICE_REMOVED}

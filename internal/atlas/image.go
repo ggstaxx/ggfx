@@ -112,6 +112,10 @@ type backend struct {
 	// page.
 	format graphicsdriver.PixelFormat
 
+	// bppOverride, when non-zero, overrides format.BytesPerPixel() for GPU memory accounting
+	// (e.g. NV12 Y plane = 1 Bpp, UV plane = 2 Bpp).
+	bppOverride int
+
 	// hasDepth reports whether backendImage has an attached 32-bit float depth buffer.
 	hasDepth bool
 
@@ -123,12 +127,21 @@ type backend struct {
 	images   []*imageImpl
 	usedArea int64
 
-	// lowSince is the frame since which the page has been mostly empty, or 0 (see compactPages).
-	lowSince int64
+	// lowSince is the frame since which the page has been mostly empty (valid when hasLowSince).
+	lowSince    int64
+	hasLowSince bool
 
 	// sparseSince is the frame since which the page has been under half full among multiple pages
-	// of the same kind, or 0 (see consolidatePages).
-	sparseSince int64
+	// of the same kind (valid when hasSparseSince).
+	sparseSince    int64
+	hasSparseSince bool
+}
+
+func (b *backend) bytesPerPixel() int {
+	if b.bppOverride > 0 {
+		return b.bppOverride
+	}
+	return b.format.BytesPerPixel()
 }
 
 // failed reports whether b's texture failed: the driver rejected or rolled back its creation, or
@@ -1596,7 +1609,7 @@ func TotalGPUImageMemoryUsageInBytes() int64 {
 			continue
 		}
 		w, h := b.backendImage.InternalSize()
-		bpp := int64(b.format.BytesPerPixel())
+		bpp := int64(b.bytesPerPixel())
 		if b.hasDepth {
 			bpp += depthBytesPerPixel
 		}
@@ -1612,13 +1625,14 @@ type BackendStats struct {
 	InternalWidth, InternalHeight int
 	// Atlas reports whether the backend is a page images share; UsedArea and Images are then what
 	// they cover and how many there are, else the backend is one image's alone.
-	Atlas    bool
-	Source   bool
-	Screen   bool
-	HasDepth bool
-	Format   graphicsdriver.PixelFormat
-	UsedArea int64
-	Images   int
+	Atlas         bool
+	Source        bool
+	Screen        bool
+	HasDepth      bool
+	Format        graphicsdriver.PixelFormat
+	BytesPerPixel int
+	UsedArea      int64
+	Images        int
 }
 
 // ReadBackendStats appends every backend's stats to dst.
@@ -1629,7 +1643,15 @@ func ReadBackendStats(dst []BackendStats) []BackendStats {
 		if b.backendImage == nil || b.failed() {
 			continue
 		}
-		s := BackendStats{Width: b.width, Height: b.height, Source: b.source, Screen: b.screen, HasDepth: b.hasDepth, Format: b.format}
+		s := BackendStats{
+			Width:         b.width,
+			Height:        b.height,
+			Source:        b.source,
+			Screen:        b.screen,
+			HasDepth:      b.hasDepth,
+			Format:        b.format,
+			BytesPerPixel: b.bytesPerPixel(),
+		}
 		s.InternalWidth, s.InternalHeight = b.backendImage.InternalSize()
 		if b.page != nil {
 			s.Atlas = true

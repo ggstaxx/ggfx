@@ -1042,3 +1042,76 @@ fn fragment(v: Vertex) -> vec4f {
 		})
 	}
 }
+
+func TestCompileUntrustedCallGraphAndSizeLimits(t *testing.T) {
+	t.Run("oversized_source_rejected", func(t *testing.T) {
+		pad := strings.Repeat(" ", shader.MaxUntrustedSourceBytes)
+		src := pad + "\nfn fragment(v: Vertex) -> vec4f { return v.color; }\n"
+		if _, err := shader.CompileUntrusted([]byte(src), 4); err == nil || !strings.Contains(err.Error(), "source size") {
+			t.Errorf("CompileUntrusted(oversized) = %v, want source size error", err)
+		}
+	})
+
+	t.Run("call_graph_inlining_bomb_rejected", func(t *testing.T) {
+		var b strings.Builder
+		b.WriteString("fn h0(x: vec4f) -> vec4f { return x * 0.5 + vec4f(0.1); }\n")
+		for i := 1; i <= 20; i++ {
+			fmt.Fprintf(&b, "fn h%d(x: vec4f) -> vec4f { return h%d(x) + h%d(x); }\n", i, i-1, i-1)
+		}
+		b.WriteString("fn fragment(v: Vertex) -> vec4f { return h20(v.color); }\n")
+		if _, err := shader.CompileUntrusted([]byte(b.String()), 4); err == nil || !strings.Contains(err.Error(), "expanded statement") {
+			t.Errorf("CompileUntrusted(inlining bomb) = %v, want expanded statement error", err)
+		}
+	})
+
+	t.Run("call_graph_inlined_local_storage_bomb_rejected", func(t *testing.T) {
+		var b strings.Builder
+		b.WriteString("fn leaf(x: vec4f) -> vec4f {\n\tvar buf: array<vec4f, 1024>;\n\tbuf[0] = x;\n\treturn buf[0];\n}\n")
+		for i := 1; i <= 8; i++ {
+			prev := "leaf"
+			if i > 1 {
+				prev = fmt.Sprintf("g%d", i-1)
+			}
+			fmt.Fprintf(&b, "fn g%d(x: vec4f) -> vec4f { return %s(x) + %s(x); }\n", i, prev, prev)
+		}
+		b.WriteString("fn fragment(v: Vertex) -> vec4f { return g8(v.color); }\n")
+		if _, err := shader.CompileUntrusted([]byte(b.String()), 4); err == nil || !strings.Contains(err.Error(), "expanded local variable size") {
+			t.Errorf("CompileUntrusted(local storage bomb) = %v, want expanded local variable size error", err)
+		}
+	})
+
+	t.Run("deep_loop_nesting_rejected", func(t *testing.T) {
+		var b strings.Builder
+		b.WriteString("fn fragment(v: Vertex) -> vec4f {\n\tvar acc = v.color;\n")
+		depth := int(shader.MaxUntrustedLoopDepth) + 1
+		for i := range depth {
+			fmt.Fprintf(&b, "\tfor (var i%d = 0; i%d < 2; i%d = i%d + 1) {\n", i, i, i, i)
+		}
+		b.WriteString("\t\tacc = acc * 0.99;\n")
+		for range depth {
+			b.WriteString("\t}\n")
+		}
+		b.WriteString("\treturn acc;\n}\n")
+		if _, err := shader.CompileUntrusted([]byte(b.String()), 4); err == nil || !strings.Contains(err.Error(), "loop nesting depth") {
+			t.Errorf("CompileUntrusted(deep loops) = %v, want loop nesting depth error", err)
+		}
+	})
+
+	t.Run("normal_helpers_and_loops_allowed", func(t *testing.T) {
+		src := `
+fn shade(c: vec4f) -> vec4f {
+	var out = c;
+	for (var i = 0; i < 4; i = i + 1) {
+		out = out * 0.9 + vec4f(0.05);
+	}
+	return out;
+}
+fn fragment(v: Vertex) -> vec4f {
+	return shade(v.color) + shade(v.color * 0.5);
+}
+`
+		if _, err := shader.CompileUntrusted([]byte(src), 4); err != nil {
+			t.Errorf("CompileUntrusted(normal shader) failed: %v", err)
+		}
+	})
+}

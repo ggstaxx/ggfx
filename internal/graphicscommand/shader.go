@@ -21,12 +21,10 @@ import (
 	"github.com/ggstaxx/ggfx/internal/shader"
 )
 
-var nextShaderID = 1
+var nextShaderID atomic.Int64
 
 func genNextShaderID() int {
-	id := nextShaderID
-	nextShaderID++
-	return id
+	return int(nextShaderID.Add(1))
 }
 
 type Shader struct {

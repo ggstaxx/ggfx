@@ -885,6 +885,11 @@ func (s *surface11) FlipsY() bool { return true }
 // Dispose releases the swap chain. Dispose is called on the rendering thread.
 func (s *surface11) Dispose() {
 	g := s.graphics
+	if g.closed {
+		s.drawn = false
+		s.releaseTree()
+		return
+	}
 	g.surfaces = slices.DeleteFunc(g.surfaces, func(t *surface11) bool { return t == s })
 
 	if s.screenImage != nil {
@@ -1466,11 +1471,14 @@ func (g *graphics11) prepareDraw(
 
 	// The internal uniform block comes first, then the user's block. Both are already laid out as
 	// the shader expects, the projection flipped for Direct3D's render targets (see FlipsY).
-	if err := g.uploadConstantBuffer(g.internalConstantBuffer, uniforms[:graphics.PreservedUniformDwordCount], versions.Internal, &g.internalVersion); err != nil {
+	if len(uniforms) < graphics.PreservedUniformDwordCount {
+		return fmt.Errorf("directx: uniforms length %d is smaller than internal block (%d)", len(uniforms), graphics.PreservedUniformDwordCount)
+	}
+	if err := g.uploadConstantBuffer(g.internalConstantBuffer, internalConstantBufferSize, uniforms[:graphics.PreservedUniformDwordCount], versions.Internal, &g.internalVersion); err != nil {
 		return err
 	}
 	if userCB != nil {
-		if err := g.uploadConstantBuffer(userCB, uniforms[graphics.PreservedUniformDwordCount:], versions.User, &shader.userVersion); err != nil {
+		if err := g.uploadConstantBuffer(userCB, shader.userConstantBufferSize, uniforms[graphics.PreservedUniformDwordCount:], versions.User, &shader.userVersion); err != nil {
 			return err
 		}
 	}
@@ -1862,8 +1870,8 @@ func (g *graphics11) NewExternalD3DTextureImage(desc graphicsdriver.D3DSharedTex
 	if g.device1 == nil {
 		return none, fmt.Errorf("directx: ID3D11Device1 is unavailable for shared NT texture import: %w", errors.ErrUnsupported)
 	}
-	if desc.Handle == 0 {
-		return none, errors.New("directx: D3D shared texture handle must be non-zero")
+	if err := graphicsdriver.ValidateD3DSharedTextureDesc(desc); err != nil {
+		return none, err
 	}
 	if desc.Fence != 0 && (!g.supportsFence || g.device5 == nil || g.deviceContext4 == nil) {
 		return none, fmt.Errorf("directx: D3D11 shared fence synchronization requires ID3D11Device5 and ID3D11DeviceContext4: %w", errors.ErrUnsupported)
@@ -2102,6 +2110,9 @@ func (g *graphics11) disposeExternalImage(img *image11) {
 	img.ext = nil
 	img.texture = nil
 	img.shaderResourceView = nil
+	if g.closed {
+		return
+	}
 
 	// Unbind SRV slots with a full-length nil array (passing nil slice sends NumViews=0!)
 	// so the immediate context drops its internal COM reference to the external SRV/texture.

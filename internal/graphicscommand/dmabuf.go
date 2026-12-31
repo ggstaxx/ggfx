@@ -39,10 +39,23 @@ func PollExternalReleases(graphicsDriver graphicsdriver.Graphics) error {
 	if !ok {
 		return nil
 	}
+	if termErr := theCommandQueueManager.loadTerminalErr(); termErr != nil {
+		return termErr
+	}
 	var err error
 	if threadErr := runOnRenderThread(func() {
+		if termErr := theCommandQueueManager.loadTerminalErr(); termErr != nil {
+			err = termErr
+			return
+		}
 		err = poller.PollExternalReleases()
+		if isTerminalError(err) {
+			_ = theCommandQueueManager.takePendingDisposals()
+			theCommandQueueManager.latchTerminalErr(err)
+		}
 	}, true); threadErr != nil {
+		_ = theCommandQueueManager.takePendingDisposals()
+		theCommandQueueManager.latchTerminalErr(threadErr)
 		return threadErr
 	}
 	return err
@@ -55,9 +68,15 @@ func SubmitWouldWait(graphicsDriver graphicsdriver.Graphics) bool {
 	if !ok {
 		return false
 	}
+	if theCommandQueueManager.loadTerminalErr() != nil {
+		return false
+	}
 	var wait bool
 	// A stopped render thread waits for nothing: the flush reports it.
 	_ = runOnRenderThread(func() {
+		if theCommandQueueManager.loadTerminalErr() != nil {
+			return
+		}
 		wait = poller.SubmitWouldWait()
 	}, true)
 	return wait
@@ -71,6 +90,12 @@ func HasPendingDisposals() bool {
 // IsTerminalError reports whether err means that the driver will run no command anymore.
 func IsTerminalError(err error) bool {
 	return isTerminalError(err)
+}
+
+// ResetTerminalErrForTesting clears the latched terminal error after a test that swaps in a
+// fault-injecting graphics driver.
+func ResetTerminalErrForTesting() {
+	theCommandQueueManager.terminalErr.Store(nil)
 }
 
 // NewExternalDMABufImage synchronously imports a Linux DMA-BUF image on the render thread and

@@ -20,6 +20,7 @@ import (
 	"errors"
 	"fmt"
 	"image"
+	"math"
 	"slices"
 	"sync"
 
@@ -279,10 +280,12 @@ func (g *Graphics) flushSplit() error {
 }
 
 func (g *Graphics) newID() uint32 {
-	g.next++
-	if g.next == 0 {
-		g.next++
+	if g.next == math.MaxUint32 {
+		// Never wrap back to 1 (which collides with immortal startup resources); latch terminal error.
+		_ = g.lose("newID", errors.New("resource ID space exhausted"))
+		return math.MaxUint32
 	}
+	g.next++
 	return g.next
 }
 
@@ -721,16 +724,16 @@ func (s *Surface) NewScreenImage(width, height int) (graphicsdriver.Image, error
 	s.drawn = false
 	s.createdOnWire = true
 	s.touchedInBatch = true
-	// Clear stale partial or empty damage recorded on a prior screen. When replacing an existing
-	// screen (resize/recreate), widen to damageAll so a coalesced partial SetDamage cannot narrow
-	// the first presentation of the replacement screen.
-	s.damageM.Lock()
+	// When replacing an existing screen (resize/recreate), clear stale partial/empty damage and
+	// widen to damageAll so a coalesced partial SetDamage cannot narrow the replacement screen's
+	// first present. On initial creation (!replacing), leave damageM untouched because Frame 1's
+	// SetDamage (or a coalesced Frame 2 Kept widening to damageAll) may have already been recorded
+	// on the app goroutine before this queued command ran on the render thread.
 	if replacing {
+		s.damageM.Lock()
 		s.setDamageAllLocked()
-	} else {
-		s.resetDamageLocked()
+		s.damageM.Unlock()
 	}
-	s.damageM.Unlock()
 	return i, nil
 }
 

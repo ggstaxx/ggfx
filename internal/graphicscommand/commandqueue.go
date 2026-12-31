@@ -372,6 +372,10 @@ func mustUseDifferentQuadBuffer(nextNumQuads int) bool {
 
 // EnqueueDrawQuadsCommand enqueues an index-free instanced quad drawing command.
 func (q *commandQueue) EnqueueDrawQuadsCommand(dst *Image, srcs [graphics.ShaderSrcImageCount]*Image, quads []graphics.QuadInstance, blend graphicsdriver.Blend, dstRegion image.Rectangle, srcRegions [graphics.ShaderSrcImageCount]image.Rectangle, shader *Shader, uniforms []uint32) {
+	q.enqueueDrawQuads(dst, srcs, quads, blend, dstRegion, srcRegions, shader, uniforms, false)
+}
+
+func (q *commandQueue) enqueueDrawQuads(dst *Image, srcs [graphics.ShaderSrcImageCount]*Image, quads []graphics.QuadInstance, blend graphicsdriver.Blend, dstRegion image.Rectangle, srcRegions [graphics.ShaderSrcImageCount]image.Rectangle, shader *Shader, uniforms []uint32, invalidateOnLoss bool) {
 	if len(quads) == 0 {
 		return
 	}
@@ -403,7 +407,7 @@ func (q *commandQueue) EnqueueDrawQuadsCommand(dst *Image, srcs [graphics.Shader
 	sameUser := prevUniforms != nil && slices.Equal(prevUniforms[graphics.PreservedUniformDwordCount:], uniforms)
 
 	if last != nil && sameUser && q.sameRegionsAsLast(shader, dstRegion, srcRegions) {
-		q.mergeIntoLastQuads(last, len(quads), dstRegion)
+		q.mergeIntoLastQuads(last, len(quads), dstRegion, invalidateOnLoss)
 		return
 	}
 	q.lastDstRegion = dstRegion
@@ -414,7 +418,7 @@ func (q *commandQueue) EnqueueDrawQuadsCommand(dst *Image, srcs [graphics.Shader
 
 	sameInternal := prevUniforms != nil && slices.Equal(prevUniforms[:graphics.PreservedUniformDwordCount], uniforms[:graphics.PreservedUniformDwordCount])
 	if last != nil && sameUser && sameInternal {
-		q.mergeIntoLastQuads(last, len(quads), dstRegion)
+		q.mergeIntoLastQuads(last, len(quads), dstRegion, invalidateOnLoss)
 		q.uint32sBuffer.free(uniforms)
 		return
 	}
@@ -431,6 +435,7 @@ func (q *commandQueue) EnqueueDrawQuadsCommand(dst *Image, srcs [graphics.Shader
 	c.uniforms = uniforms
 	c.sameInternalAsPrev = sameInternal
 	c.sameUserAsPrev = sameUser
+	c.invalidateOnLoss = invalidateOnLoss
 	c.firstCaller = ""
 	if debug.IsDebug {
 		file, line, typ := debug.FirstCaller()
@@ -445,7 +450,8 @@ func (q *commandQueue) EnqueueDrawQuadsCommand(dst *Image, srcs [graphics.Shader
 	q.lastDrawUniforms = c.uniforms
 }
 
-func (q *commandQueue) mergeIntoLastQuads(last *drawQuadsCommand, quads int, dstRegion image.Rectangle) {
+func (q *commandQueue) mergeIntoLastQuads(last *drawQuadsCommand, quads int, dstRegion image.Rectangle, invalidateOnLoss bool) {
+	last.invalidateOnLoss = last.invalidateOnLoss || invalidateOnLoss
 	if r := &last.dstRegions[len(last.dstRegions)-1]; r.Region == dstRegion {
 		r.QuadCount += quads
 		return
@@ -919,10 +925,11 @@ func (q *commandQueue) flushWithBorrowed(graphicsDriver graphicsdriver.Graphics,
 	// batchRolledBack reports whether a transactional driver rolled back a submission mid-flush;
 	// endFailed reports whether End failed after every command had been given to the driver.
 	var batchFailed, batchRolledBack, endFailed bool
+	var endErr error
 	defer func() {
 		terminal := isTerminalError(err)
 		if err != nil && !terminal {
-			if q.settleRollback(q.commands[:cmdExecIdx], endFailed, nil) {
+			if q.settleRollback(q.commands[:cmdExecIdx], endFailed, endErr) {
 				batchRolledBack = true
 			}
 		}
@@ -963,6 +970,7 @@ func (q *commandQueue) flushWithBorrowed(graphicsDriver graphicsdriver.Graphics,
 		if graphicsErr := graphicsDriver.End(mode); graphicsErr != nil {
 			batchFailed = true
 			endFailed = true
+			endErr = graphicsErr
 			err = errors.Join(err, graphicsErr)
 		}
 	}()
@@ -1347,6 +1355,9 @@ func (q *commandQueue) commandLost(c command) {
 		}
 	case *drawQuadsCommand:
 		q.execVersions = graphicsdriver.UniformVersions{}
+		if c.invalidateOnLoss && c.dst != nil {
+			c.dst.markContentLost()
+		}
 	case *writePixelsCommand:
 		if len(c.args) > 0 && c.dst != nil {
 			c.dst.markContentLost()
@@ -1358,6 +1369,10 @@ func (q *commandQueue) commandLost(c command) {
 func contentDefiningDst(c command) *Image {
 	switch c := c.(type) {
 	case *drawTrianglesCommand:
+		if c.invalidateOnLoss {
+			return c.dst
+		}
+	case *drawQuadsCommand:
 		if c.invalidateOnLoss {
 			return c.dst
 		}
@@ -1381,28 +1396,57 @@ type batchRollbackReporter interface {
 	BatchRolledBack() bool
 }
 
+// errorBatchRolledBack inspects err (including joined error trees) for any batchRollbackReporter.
+// If any reporter reports BatchRolledBack() == true, it returns (true, true). Otherwise, if at
+// least one reporter is present and all report false (e.g. a post-commit present or composition
+// error), it returns (false, true). If no reporter is found, it returns (false, false).
+func errorBatchRolledBack(err error) (rolledBack bool, known bool) {
+	if err == nil {
+		return false, false
+	}
+	if r, ok := err.(batchRollbackReporter); ok {
+		return r.BatchRolledBack(), true
+	}
+	switch x := err.(type) {
+	case interface{ Unwrap() error }:
+		return errorBatchRolledBack(x.Unwrap())
+	case interface{ Unwrap() []error }:
+		for _, sub := range x.Unwrap() {
+			rb, k := errorBatchRolledBack(sub)
+			if rb {
+				return true, true
+			}
+			if k {
+				known = true
+			}
+		}
+		return false, known
+	}
+	return false, false
+}
+
 // settleRollback settles executed, commands a failed batch gave to the driver, for a transactional
 // driver: one whose images report graphicsdriver.UncommittedImage, and which rolls back the whole
 // batch it fails to submit, with everything the batch created, wrote and drew.
 //
 // A creation the driver reports rolled back fails its proxy. When the batch was rolled back, which
-// endFailed or a cmdErr reporting it (see batchRollbackReporter) or a creation found rolled back
-// tells, every live destination of a content-defining command in executed is invalidated too, as
-// its content is no longer what was written there. As a command's error does not tell which of
-// executed were submitted before, all of them are taken to be lost: an image may be invalidated
-// whose content survived, but none is left looking valid without its content. A Go driver, whose
-// images are not uncommitted, rolls nothing back, and nothing is settled for it.
+// a cmdErr reporting it (see batchRollbackReporter), an endFailed error that does not report
+// BatchRolledBack() == false, or a creation found rolled back tells, every live destination of a
+// content-defining command in executed is invalidated too, as its content is no longer what was
+// written there. As a command's error does not tell which of executed were submitted before, all
+// of them are taken to be lost: an image may be invalidated whose content survived, but none is
+// left looking valid without its content. A Go driver, whose images are not uncommitted, rolls
+// nothing back, and nothing is settled for it.
 func (q *commandQueue) settleRollback(executed []command, endFailed bool, cmdErr error) bool {
 	if cmdErr != nil && errors.Is(cmdErr, ErrInvalidProxyState) {
 		// The command was skipped before it reached the driver.
 		return false
 	}
-	rolledBack := endFailed
-	if cmdErr != nil {
-		var r batchRollbackReporter
-		if errors.As(cmdErr, &r) && r.BatchRolledBack() {
-			rolledBack = true
-		}
+	var rolledBack bool
+	if rb, known := errorBatchRolledBack(cmdErr); known {
+		rolledBack = rb
+	} else {
+		rolledBack = endFailed
 	}
 	for _, c := range executed {
 		switch c := c.(type) {
@@ -1753,7 +1797,11 @@ func Trim(graphicsDriver graphicsdriver.Graphics) error {
 			driverErr = termErr
 		} else if threadErr := runOnRenderThread(func() {
 			driverErr = graphicsDriver.Trim()
+			if isTerminalError(driverErr) {
+				_ = theCommandQueueManager.takePendingDisposals()
+			}
 		}, true); threadErr != nil {
+			_ = theCommandQueueManager.takePendingDisposals()
 			theCommandQueueManager.latchTerminalErr(threadErr)
 			driverErr = threadErr
 		} else if isTerminalError(driverErr) {
@@ -1955,11 +2003,11 @@ func (c *commandQueueManager) enqueueDrawTrianglesCommand(dst *Image, srcs [grap
 	c.current.enqueueDrawTriangles(dst, srcs, vertices, indices, blend, renderState, dstRegion, srcRegions, shader, uniforms, invalidateOnLoss)
 }
 
-func (c *commandQueueManager) enqueueDrawQuadsCommand(dst *Image, srcs [graphics.ShaderSrcImageCount]*Image, quads []graphics.QuadInstance, blend graphicsdriver.Blend, dstRegion image.Rectangle, srcRegions [graphics.ShaderSrcImageCount]image.Rectangle, shader *Shader, uniforms []uint32) {
+func (c *commandQueueManager) enqueueDrawQuadsCommand(dst *Image, srcs [graphics.ShaderSrcImageCount]*Image, quads []graphics.QuadInstance, blend graphicsdriver.Blend, dstRegion image.Rectangle, srcRegions [graphics.ShaderSrcImageCount]image.Rectangle, shader *Shader, uniforms []uint32, invalidateOnLoss bool) {
 	if c.current == nil {
 		c.current = c.getQueue()
 	}
-	c.current.EnqueueDrawQuadsCommand(dst, srcs, quads, blend, dstRegion, srcRegions, shader, uniforms)
+	c.current.enqueueDrawQuads(dst, srcs, quads, blend, dstRegion, srcRegions, shader, uniforms, invalidateOnLoss)
 }
 
 // maxPendingUploadBytes is how many bytes of written pixels the queue holds before a write flushes

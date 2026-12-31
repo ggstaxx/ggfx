@@ -16,6 +16,7 @@ package atlas
 
 import (
 	"image"
+	"slices"
 	"sync"
 
 	"github.com/ggstaxx/ggfx/internal/graphics"
@@ -27,6 +28,7 @@ type deferredOp uint8
 
 const (
 	deferredOpFunc deferredOp = iota
+	deferredOpExternalRelease
 	deferredOpDrawTriangles
 	deferredOpDrawQuads
 	deferredOpDrawQuadInstances
@@ -145,6 +147,7 @@ type deferredBatch struct {
 	clearDepth                  []deferredClearDepth
 	writePixels                 []deferredWritePixels
 	funcs                       []func()
+	externalReleases            []func()
 
 	vertices []float32
 	indices  []uint32
@@ -163,6 +166,7 @@ type deferredBatch struct {
 	clearDepthUse                  recent.Peak
 	writePixelsUse                 recent.Peak
 	funcsUse                       recent.Peak
+	externalReleasesUse            recent.Peak
 	verticesUse                    recent.Peak
 	indicesUse                     recent.Peak
 	uniformsUse                    recent.Peak
@@ -178,10 +182,9 @@ type deferredBatch struct {
 var (
 	deferredActive     *deferredBatch
 	deferredSpare      *deferredBatch
-	deferredReleases   []func()
 	deferredTerminated bool
 
-	// deferredM guards deferredActive, deferredSpare, deferredReleases, and deferredTerminated.
+	// deferredM guards deferredActive, deferredSpare, and deferredTerminated.
 	// It is a leaf lock (never acquires backendsM) so GC cleanups can enqueue without blocking
 	// on frame or driver operations. Lock order is always backendsM -> deferredM.
 	deferredM sync.Mutex
@@ -232,6 +235,7 @@ func (b *deferredBatch) reset() {
 	b.clearDepth = resetDeferredPtrSlice(b.clearDepth, &b.clearDepthUse, minRetainedDeferredCmds, maxRetainedDeferredCmds)
 	b.writePixels = resetDeferredPtrSlice(b.writePixels, &b.writePixelsUse, minRetainedDeferredCmds, maxRetainedDeferredCmds)
 	b.funcs = resetDeferredPtrSlice(b.funcs, &b.funcsUse, minRetainedDeferredCmds, maxRetainedDeferredCmds)
+	b.externalReleases = resetDeferredPtrSlice(b.externalReleases, &b.externalReleasesUse, minRetainedDeferredCmds, maxRetainedDeferredCmds)
 
 	b.vertices = resetDeferredSlice(b.vertices, &b.verticesUse, minRetainedDeferredVertices, maxRetainedDeferredVertices)
 	b.indices = resetDeferredSlice(b.indices, &b.indicesUse, minRetainedDeferredIndices, maxRetainedDeferredIndices)
@@ -254,6 +258,7 @@ func (b *deferredBatch) clearAll() {
 	clear(b.clearDepth)
 	clear(b.writePixels)
 	clear(b.funcs)
+	clear(b.externalReleases)
 	clear(b.images)
 	*b = deferredBatch{}
 }
@@ -261,6 +266,7 @@ func (b *deferredBatch) clearAll() {
 func (b *deferredBatch) flush() {
 	var (
 		funcIdx  int
+		relIdx   int
 		dtIdx    int
 		dqIdx    int
 		dqiIdx   int
@@ -274,6 +280,9 @@ func (b *deferredBatch) flush() {
 		case deferredOpFunc:
 			b.funcs[funcIdx]()
 			funcIdx++
+		case deferredOpExternalRelease:
+			b.externalReleases[relIdx]()
+			relIdx++
 		case deferredOpDrawTriangles:
 			cmd := &b.drawTriangles[dtIdx]
 			dtIdx++
@@ -560,21 +569,24 @@ func deferWritePixels(dst *Image, graphicsDriver graphicsdriver.Graphics, pix []
 	b.ops = append(b.ops, deferredOpWritePixels)
 }
 
-// appendDeferredRelease defers f, which deallocates an external image, as appendDeferred does.
-// DiscardDeferred keeps it: whoever made the image waits for its release.
+// appendDeferredRelease defers f, which deallocates an external image, in exact FIFO order with
+// other deferred operations while remaining immune to DiscardDeferred: whoever made the image
+// waits for its release.
 func appendDeferredRelease(f func()) {
 	deferredM.Lock()
 	defer deferredM.Unlock()
 	if deferredTerminated {
 		return
 	}
-	deferredReleases = append(deferredReleases, f)
+	b := ensureDeferredBatchLocked()
+	b.externalReleases = append(b.externalReleases, f)
+	b.ops = append(b.ops, deferredOpExternalRelease)
 }
 
 func hasDeferredReleases() bool {
 	deferredM.Lock()
 	defer deferredM.Unlock()
-	return len(deferredReleases) > 0
+	return deferredActive != nil && len(deferredActive.externalReleases) > 0
 }
 
 // TerminateDeferred switches the deferred queue into auto-discard mode and drops any currently
@@ -591,8 +603,6 @@ func TerminateDeferred() {
 		deferredSpare.clearAll()
 		deferredSpare = nil
 	}
-	clear(deferredReleases)
-	deferredReleases = nil
 	deferredM.Unlock()
 }
 
@@ -603,7 +613,17 @@ func TerminateDeferred() {
 func DiscardDeferred() {
 	deferredM.Lock()
 	if deferredActive != nil && len(deferredActive.ops) > 0 {
-		deferredActive.reset()
+		if len(deferredActive.externalReleases) == 0 {
+			deferredActive.reset()
+		} else {
+			// Retain external release closures in order while discarding all other deferred ops.
+			kept := slices.Clone(deferredActive.externalReleases)
+			deferredActive.reset()
+			deferredActive.externalReleases = append(deferredActive.externalReleases[:0], kept...)
+			for range kept {
+				deferredActive.ops = append(deferredActive.ops, deferredOpExternalRelease)
+			}
+		}
 	}
 	deferredM.Unlock()
 }
@@ -616,21 +636,11 @@ func flushDeferred() {
 		deferredActive = deferredSpare
 		deferredSpare = nil
 	}
-	releases := deferredReleases
-	if len(releases) > 0 {
-		deferredReleases = nil
-	}
 	deferredM.Unlock()
 
 	if b != nil {
 		defer recycleDeferredBatch(b)
 		b.flush()
-	}
-	if len(releases) > 0 {
-		defer clear(releases)
-		for _, f := range releases {
-			f()
-		}
 	}
 }
 

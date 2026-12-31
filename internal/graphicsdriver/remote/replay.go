@@ -1554,23 +1554,34 @@ func (r *Replayer) draw(g graphicsdriver.Graphics, d *dec, ctx *replayCtx, res *
 	// Copy newly sent blocks into Replayer-owned raw (pre-retarget) cache before short-circuiting
 	// zero-index draws so subsequent draws in the batch stay in sync with the encoder and never
 	// alias the shared-memory wire buffer or retargeted screen uniforms.
+	// Clear the cached driver version whenever uniform bytes change (or no version is active) so
+	// a reused app version number or a zero-index draw followed by a reusing draw always mints a
+	// new driver version for distinct payload bytes.
 	wirePos := 0
 	if !reuseInternal {
-		copy(r.lastInternalUniform[:], wireUniforms[:graphics.PreservedUniformDwordCount])
+		wireInt := wireUniforms[:graphics.PreservedUniformDwordCount]
+		if !r.hasLastInternalUniform || r.lastInternalDriver == 0 || !slices.Equal(r.lastInternalUniform[:], wireInt) {
+			copy(r.lastInternalUniform[:], wireInt)
+			r.lastInternalDriver = 0
+		}
 		r.hasLastInternalUniform = true
 		wirePos = graphics.PreservedUniformDwordCount
 	}
 	if !reuseUser {
-		if cap(r.lastUserUniform) < userDwords {
-			r.lastUserUniform = make([]uint32, userDwords)
-		} else {
-			r.lastUserUniform = r.lastUserUniform[:userDwords]
+		wireUsr := wireUniforms[wirePos:]
+		if !r.hasLastUserUniform || r.lastUserDriver == 0 || !slices.Equal(r.lastUserUniform, wireUsr) {
+			if cap(r.lastUserUniform) < userDwords {
+				r.lastUserUniform = make([]uint32, userDwords)
+			} else {
+				r.lastUserUniform = r.lastUserUniform[:userDwords]
+			}
+			copy(r.lastUserUniform, wireUsr)
+			r.lastUserDriver = 0
+			if cap(r.lastUserUniform) > 1024 && userDwords <= 256 {
+				r.lastUserUniform = slices.Clone(r.lastUserUniform)
+			}
 		}
-		copy(r.lastUserUniform, wireUniforms[wirePos:])
 		r.hasLastUserUniform = true
-		if cap(r.lastUserUniform) > 1024 && userDwords <= 256 {
-			r.lastUserUniform = slices.Clone(r.lastUserUniform)
-		}
 	}
 
 	if indices == 0 {
@@ -1614,9 +1625,9 @@ func (r *Replayer) draw(g graphicsdriver.Graphics, d *dec, ctx *replayCtx, res *
 		if cap(r.retargetBuf) > 1024 && totalDwords <= 256 {
 			r.retargetBuf = nil
 		}
-	} else if !reuseInternal && !reuseUser {
-		uniforms = wireUniforms
 	} else {
+		// Always pass Replayer-owned uniform copies (never alias wireUniforms directly) so
+		// shared-memory transports cannot mutate uniform bytes between caching and upload.
 		if cap(r.uniformScratch) < totalDwords {
 			r.uniformScratch = make([]uint32, totalDwords)
 		}

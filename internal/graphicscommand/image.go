@@ -426,6 +426,16 @@ func touchSources(srcs [graphics.ShaderSrcImageCount]*Image, srcRegions [graphic
 // DrawQuads draws axis-aligned quads via index-free instanced rendering (falling back transparently
 // to DrawTriangles on drivers without graphicsdriver.InstancedQuadDrawer).
 func (i *Image) DrawQuads(srcs [graphics.ShaderSrcImageCount]*Image, quads []graphics.QuadInstance, blend graphicsdriver.Blend, dstRegion image.Rectangle, srcRegions [graphics.ShaderSrcImageCount]image.Rectangle, shader *Shader, uniforms []uint32) {
+	i.drawQuads(srcs, quads, blend, dstRegion, srcRegions, shader, uniforms, false)
+}
+
+// DrawQuadsOrInvalidate is DrawQuads for a draw that defines content the caller relies on (such as
+// clearing a recycled stencil cache page): if the draw does not take effect, i is invalidated.
+func (i *Image) DrawQuadsOrInvalidate(srcs [graphics.ShaderSrcImageCount]*Image, quads []graphics.QuadInstance, blend graphicsdriver.Blend, dstRegion image.Rectangle, srcRegions [graphics.ShaderSrcImageCount]image.Rectangle, shader *Shader, uniforms []uint32) {
+	i.drawQuads(srcs, quads, blend, dstRegion, srcRegions, shader, uniforms, true)
+}
+
+func (i *Image) drawQuads(srcs [graphics.ShaderSrcImageCount]*Image, quads []graphics.QuadInstance, blend graphicsdriver.Blend, dstRegion image.Rectangle, srcRegions [graphics.ShaderSrcImageCount]image.Rectangle, shader *Shader, uniforms []uint32, invalidateOnLoss bool) {
 	if len(quads) == 0 {
 		return
 	}
@@ -443,7 +453,7 @@ func (i *Image) DrawQuads(srcs [graphics.ShaderSrcImageCount]*Image, quads []gra
 	touchSources(srcs, srcRegions, shader)
 	i.touch(dstRegion)
 
-	theCommandQueueManager.enqueueDrawQuadsCommand(i, srcs, quads, blend, dstRegion, srcRegions, shader, uniforms)
+	theCommandQueueManager.enqueueDrawQuadsCommand(i, srcs, quads, blend, dstRegion, srcRegions, shader, uniforms, invalidateOnLoss)
 }
 
 // ClearDepth enqueues a depth buffer clear for region of the image. It is a no-op if the image

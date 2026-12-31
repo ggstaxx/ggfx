@@ -108,10 +108,12 @@ func compactPages(now int64) {
 		minSize := int64(min(minPageSize(b.source), maxPageSize()))
 		if b.usedArea*compactUsageDivisor >= area || area <= minSize*minSize {
 			b.lowSince = 0
+			b.hasLowSince = false
 			continue
 		}
-		if b.lowSince == 0 {
+		if !b.hasLowSince {
 			b.lowSince = now
+			b.hasLowSince = true
 			continue
 		}
 		if now-b.lowSince < recent.Window {
@@ -183,16 +185,19 @@ func consolidatePages(now int64) {
 		}
 		if len(pages) < 2 {
 			pages[0].sparseSince = 0
+			pages[0].hasSparseSince = false
 			continue
 		}
 		for _, b := range pages {
 			area := int64(b.width) * int64(b.height)
 			if b.usedArea*consolidateUsageDivisor < area {
-				if b.sparseSince == 0 {
+				if !b.hasSparseSince {
 					b.sparseSince = now
+					b.hasSparseSince = true
 				}
 			} else {
 				b.sparseSince = 0
+				b.hasSparseSince = false
 			}
 		}
 		// Try draining the sparsest pages first so the fewest images are moved.
@@ -203,7 +208,7 @@ func consolidatePages(now int64) {
 			if slices.Contains(consolidateRemoved, src) || len(src.images) == 0 {
 				continue
 			}
-			if src.sparseSince == 0 || now-src.sparseSince < recent.Window {
+			if !src.hasSparseSince || now-src.sparseSince < recent.Window {
 				continue
 			}
 			targets := consolidateTargets[:0]

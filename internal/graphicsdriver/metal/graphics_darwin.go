@@ -2302,6 +2302,9 @@ func (g *Graphics) draw(dst *Image, dstRegions []graphicsdriver.DstRegion, srcs 
 	if dst.external {
 		return fmt.Errorf("%w: cannot draw into an external image", ErrInvalidArgument)
 	}
+	if indexOffset < 0 {
+		return fmt.Errorf("metal: negative index offset %d", indexOffset)
+	}
 	var totalIndices int
 	for _, r := range dstRegions {
 		if r.IndexCount < 0 {
@@ -2322,21 +2325,26 @@ func (g *Graphics) draw(dst *Image, dstRegions []graphicsdriver.DstRegion, srcs 
 	}
 
 	st := &g.rceState
+	iw, ih := dst.internalSize()
+	vpBounds := image.Rect(0, 0, iw, ih)
 	for _, dstRegion := range dstRegions {
 		if dstRegion.IndexCount == 0 {
 			continue
 		}
-		if !st.scissorSet || st.scissor != dstRegion.Region {
-			g.rce.SetScissorRect(mtl.ScissorRect{
-				X:      dstRegion.Region.Min.X,
-				Y:      dstRegion.Region.Min.Y,
-				Width:  dstRegion.Region.Dx(),
-				Height: dstRegion.Region.Dy(),
-			})
-			st.scissor = dstRegion.Region
-			st.scissorSet = true
+		scissor := dstRegion.Region.Intersect(vpBounds)
+		if !scissor.Empty() {
+			if !st.scissorSet || st.scissor != scissor {
+				g.rce.SetScissorRect(mtl.ScissorRect{
+					X:      scissor.Min.X,
+					Y:      scissor.Min.Y,
+					Width:  scissor.Dx(),
+					Height: scissor.Dy(),
+				})
+				st.scissor = scissor
+				st.scissorSet = true
+			}
+			g.rce.DrawIndexedPrimitives(mtl.PrimitiveTypeTriangle, dstRegion.IndexCount, mtl.IndexTypeUInt32, g.ib, indexOffset*int(unsafe.Sizeof(uint32(0))))
 		}
-		g.rce.DrawIndexedPrimitives(mtl.PrimitiveTypeTriangle, dstRegion.IndexCount, mtl.IndexTypeUInt32, g.ib, indexOffset*int(unsafe.Sizeof(uint32(0))))
 
 		indexOffset += dstRegion.IndexCount
 	}

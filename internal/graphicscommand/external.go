@@ -60,13 +60,24 @@ func QueryD3DExternalInfo(graphicsDriver graphicsdriver.Graphics) graphicsdriver
 //
 // A result that is not a valid one is disposed, both images of it, and reported as an error.
 func NewExternalImage(importFn func() (graphicsdriver.ExternalImageResult, error), attribute string) (yImg, uvImg *Image, yuvMatrix graphicsdriver.YUVMatrix, yuvRange graphicsdriver.YUVRange, err error) {
+	if termErr := theCommandQueueManager.loadTerminalErr(); termErr != nil {
+		return nil, nil, 0, 0, termErr
+	}
 	var res graphicsdriver.ExternalImageResult
 	if threadErr := runOnRenderThread(func() {
+		if termErr := theCommandQueueManager.loadTerminalErr(); termErr != nil {
+			err = termErr
+			return
+		}
 		res, err = importFn()
 		if err != nil {
 			// A driver that fails gives no image. One that gives some anyway has them disposed.
 			res.Dispose()
 			res = graphicsdriver.ExternalImageResult{}
+			if isTerminalError(err) {
+				_ = theCommandQueueManager.takePendingDisposals()
+				theCommandQueueManager.latchTerminalErr(err)
+			}
 			return
 		}
 		if err = validateExternalImageResult(res); err != nil {
@@ -74,6 +85,8 @@ func NewExternalImage(importFn func() (graphicsdriver.ExternalImageResult, error
 			res = graphicsdriver.ExternalImageResult{}
 		}
 	}, true); threadErr != nil {
+		_ = theCommandQueueManager.takePendingDisposals()
+		theCommandQueueManager.latchTerminalErr(threadErr)
 		return nil, nil, 0, 0, threadErr
 	}
 	if err != nil {

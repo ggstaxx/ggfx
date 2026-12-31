@@ -313,6 +313,7 @@ type drawQuadsCommand struct {
 
 	sameInternalAsPrev bool
 	sameUserAsPrev     bool
+	invalidateOnLoss   bool
 }
 
 func (c *drawQuadsCommand) String() string {

@@ -60,7 +60,7 @@ func (i *Image) DrawImages(draws []ImageDraw, options *DrawImageOptions) {
 		if !dstDisposed && dr.Image.image == i.image {
 			panic(fmt.Sprintf("ggfx: draws[%d].Image to DrawImages must be different from the receiver", k))
 		}
-		if !dr.Image.CanBeSource() {
+		if !dr.Image.image.IsDisposed() && !dr.Image.CanBeSource() {
 			panic(fmt.Sprintf("ggfx: draws[%d].Image to DrawImages cannot be used as a rendering source", k))
 		}
 		hasNV12 = hasNV12 || dr.Image.image.IsNV12()

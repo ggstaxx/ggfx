@@ -145,7 +145,11 @@ func (i *Image) drawQuads(srcs []*Image, vertices []float32, blend graphicsdrive
 		if sr := srcRegions[k]; !sr.Empty() {
 			regions[0] = sr.Add(firstSRMin)
 		}
-		i.backend.backendImage.DrawTriangles(imgs, vertices[k*quad:n*quad], indicesForQuads(n-k), blend, graphicsdriver.RenderState{}, dstRegion, regions, gs, nil)
+		if i.invalidateOnLostDraw {
+			i.backend.backendImage.DrawTrianglesOrInvalidate(imgs, vertices[k*quad:n*quad], indicesForQuads(n-k), blend, graphicsdriver.RenderState{}, dstRegion, regions, gs, nil)
+		} else {
+			i.backend.backendImage.DrawTriangles(imgs, vertices[k*quad:n*quad], indicesForQuads(n-k), blend, graphicsdriver.RenderState{}, dstRegion, regions, gs, nil)
+		}
 		if !srcRegions[k].Empty() {
 			prevSrc := srcs[k]
 			prevSR := srcRegions[k]
@@ -247,7 +251,11 @@ func (i *Image) drawQuad(src *Image, quad graphics.QuadInstance, blend graphicsd
 	}
 	gs := shader.ensureShader()
 	qs := [1]graphics.QuadInstance{quad}
-	i.backend.backendImage.DrawQuads(imgs, qs[:], blend, dstRegion, regions, gs, nil)
+	if i.invalidateOnLostDraw {
+		i.backend.backendImage.DrawQuadsOrInvalidate(imgs, qs[:], blend, dstRegion, regions, gs, nil)
+	} else {
+		i.backend.backendImage.DrawQuads(imgs, qs[:], blend, dstRegion, regions, gs, nil)
+	}
 }
 
 func (i *Image) drawQuadInstances(srcs []*Image, quads []graphics.QuadInstance, blend graphicsdriver.Blend, dstRegion image.Rectangle, srcRegions []image.Rectangle, shader *Shader) {
@@ -313,7 +321,11 @@ func (i *Image) drawQuadInstances(srcs []*Image, quads []graphics.QuadInstance, 
 		if sr := srcRegions[k]; !sr.Empty() {
 			regions[0] = sr.Add(firstSRMin)
 		}
-		i.backend.backendImage.DrawQuads(imgs, quads[k:n], blend, dstRegion, regions, gs, nil)
+		if i.invalidateOnLostDraw {
+			i.backend.backendImage.DrawQuadsOrInvalidate(imgs, quads[k:n], blend, dstRegion, regions, gs, nil)
+		} else {
+			i.backend.backendImage.DrawQuads(imgs, quads[k:n], blend, dstRegion, regions, gs, nil)
+		}
 		if !srcRegions[k].Empty() {
 			prevSrc := srcs[k]
 			prevSR := srcRegions[k]
@@ -391,5 +403,9 @@ func (i *Image) drawSameSourceQuadInstances(src *Image, quads []graphics.QuadIns
 		regions[0] = srcRegion.Add(sr.Min)
 	}
 	gs := shader.ensureShader()
-	i.backend.backendImage.DrawQuads(imgs, quads, blend, dstRegion, regions, gs, nil)
+	if i.invalidateOnLostDraw {
+		i.backend.backendImage.DrawQuadsOrInvalidate(imgs, quads, blend, dstRegion, regions, gs, nil)
+	} else {
+		i.backend.backendImage.DrawQuads(imgs, quads, blend, dstRegion, regions, gs, nil)
+	}
 }

@@ -19,6 +19,7 @@ import (
 	"fmt"
 	"image"
 	"runtime"
+	"sync/atomic"
 
 	"github.com/ggstaxx/ggfx/internal/builtinshader"
 	"github.com/ggstaxx/ggfx/internal/graphics"
@@ -67,9 +68,12 @@ func NewExternalImage(
 
 	release := &externalRelease{onDeallocate: onDeallocate}
 	userRelease := onRelease
+	// Gate userRelease until importFn has returned without error so that disposing a
+	// rejected or partial driver result during import never invokes the caller's onRelease.
+	var armed atomic.Bool
 	wrappedRelease := func() {
 		release.release()
-		if userRelease != nil {
+		if armed.Load() && userRelease != nil {
 			userRelease()
 		}
 	}
@@ -78,6 +82,7 @@ func NewExternalImage(
 	if err != nil {
 		return nil, err
 	}
+	armed.Store(true)
 
 	w, h := cmdImg.Size()
 	b := &backend{
@@ -96,6 +101,8 @@ func NewExternalImage(
 	}
 	if uvCmdImg != nil {
 		uvW, uvH := uvCmdImg.Size()
+		// NV12 Y plane is 1 byte/pixel (R8), UV plane is 2 bytes/pixel (RG8).
+		b.bppOverride = 1
 		impl.nv12 = true
 		impl.uvWidth, impl.uvHeight = uvW, uvH
 		impl.yuvMatrix, impl.yuvRange = graphicsdriver.ResolveYUVOptions(yuvMatrix, yuvRange, graphicsdriver.YUVMatrixDefault, graphicsdriver.YUVRangeDefault)
@@ -104,6 +111,7 @@ func NewExternalImage(
 			height:       uvH,
 			backendImage: uvCmdImg,
 			format:       graphicsdriver.PixelFormatRGBA8,
+			bppOverride:  2,
 		}
 	}
 	i := &Image{imageImpl: impl}

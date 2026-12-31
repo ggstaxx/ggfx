@@ -180,6 +180,10 @@ func (s *Surface) Screen(width, height int) (*Image, bool) {
 			r.ResetKept()
 		}
 		s.SetDamage(nil)
+	} else if created {
+		// Mark a brand-new screen fully damaged synchronously on the app goroutine so an async
+		// Flush(false) followed by a Frame 2 partial SetDamage cannot drop Frame 1's full update.
+		s.SetDamage(nil)
 	}
 	// A frame that starts from the last is drawn over it, not afresh.
 	// Newly created screens are cleared by atlas when allocated, so on drivers with
@@ -283,7 +287,7 @@ func (s *Surface) FramebufferSize() (width, height int, ok bool) {
 }
 
 // SetWindowState tells the surface what its window is doing, for the frames after it.
-// Metal, Zig Vulkan, and OpenGL honor hidden; Metal also honors liveResizing and fullscreen.
+// Metal, zzfx Vulkan, and OpenGL honor hidden; Metal also honors liveResizing and fullscreen.
 func (s *Surface) SetWindowState(liveResizing, fullscreen, hidden bool) {
 	if w, ok := s.driverSurface().(graphicsdriver.WindowStateSurface); ok {
 		w.SetWindowState(liveResizing, fullscreen, hidden)

@@ -22,6 +22,7 @@ import (
 	"slices"
 
 	"github.com/ggstaxx/ggfx/internal/atlas"
+	"github.com/ggstaxx/ggfx/internal/color"
 	"github.com/ggstaxx/ggfx/internal/graphicscommand"
 	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
 )
@@ -133,6 +134,25 @@ func DrawExternallyMulti(dsts []*Image, f func(g graphicsdriver.Graphics, target
 		atlasDsts[i] = dst.img
 	}
 	return atlas.DrawExternallyMulti(g, atlasDsts, f)
+}
+
+// DriverInfo atomically reads the active driver's color space, Y-flip orientation, maximum image
+// size, and A8 support under a single lifecycle lock, initializing the driver if no frame has run.
+func DriverInfo() (colorSpace color.ColorSpace, flipsY bool, maxImageSize int, a8 bool, err error) {
+	lifecycleM.RLock()
+	defer lifecycleM.RUnlock()
+
+	if state.Load() != phaseRunning {
+		return 0, false, 0, false, errors.New("render: DriverInfo is called before Init or after Terminate")
+	}
+	if !deviceReady.Load() || driver == nil {
+		return 0, false, 0, false, errors.New("render: DriverInfo is called before graphics driver is ready")
+	}
+	g := driver
+	if err := atlas.Initialize(g); err != nil {
+		return 0, false, 0, false, err
+	}
+	return g.ColorSpace(), g.FlipsY(), atlas.MaxImageSize(), atlas.SupportsA8(), nil
 }
 
 // DriverLimits returns the largest image the driver makes, and whether it makes A8 images,

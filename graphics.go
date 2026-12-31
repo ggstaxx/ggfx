@@ -138,7 +138,10 @@ func ReadDebugInfo(d *DebugInfo) {
 	d.DeferredUploadFlushes = graphicscommand.DeferredUploadFlushes()
 	d.AtlasPages, d.Isolated, d.ScreenBytes = d.AtlasPages[:0], AtlasPage{}, 0
 	for _, b := range atlas.ReadBackendStats(nil) {
-		bpp := int64(b.Format.BytesPerPixel())
+		bpp := int64(b.BytesPerPixel)
+		if bpp == 0 {
+			bpp = int64(b.Format.BytesPerPixel())
+		}
 		if b.HasDepth {
 			bpp += 4 // 32-bit float depth attachment (D32F)
 		}

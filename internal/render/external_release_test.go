@@ -113,7 +113,7 @@ func (d *importerDriver) PollExternalReleases() error {
 	if d.busy {
 		return nil
 	}
-	// As the Zig driver does, the callbacks run one by one off the render thread.
+	// As the zzfx driver does, the callbacks run one by one off the render thread.
 	for _, f := range d.disposed {
 		d.retired <- f
 	}
@@ -157,6 +157,7 @@ func useImporterDriver(t *testing.T, singleThread bool) *importerDriver {
 
 	t.Cleanup(func() {
 		d.setGPU(false, nil)
+		graphicscommand.ResetTerminalErrForTesting()
 		waitFor(t, "every image to be released", func() bool {
 			pending, err := PollExternalReleases()
 			if err != nil {

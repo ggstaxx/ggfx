@@ -215,17 +215,13 @@ func Install(info Info, t Transport) error {
 // called after host.Init, and on OpenGL after the window system set its context
 // (host.SetGLContext); the driver is initialized then if no frame has run yet.
 func LocalInfo() (Info, error) {
-	g := render.GraphicsDriver()
-	if g == nil {
-		return Info{}, errors.New("remote: LocalInfo is called before host.Init")
-	}
-	maxImageSize, a8, err := render.DriverLimits()
+	cs, flipsY, maxImageSize, a8, err := render.DriverInfo()
 	if err != nil {
 		return Info{}, err
 	}
 	return Info{
-		ColorSpace:   uint8(g.ColorSpace()),
-		FlipsY:       g.FlipsY(),
+		ColorSpace:   uint8(cs),
+		FlipsY:       flipsY,
 		A8:           a8,
 		MaxImageSize: maxImageSize,
 	}, nil
@@ -521,8 +517,8 @@ func (p *Replayer) runSingle(b *rd.Batch, screen *ggfx.Image, f func(graphicsdri
 		return fmt.Errorf("remote: the batch draws to surface %d screen of %dx%d, and no image is given for it", sd.SurfaceID, sd.Width, sd.Height)
 	}
 	hooks := bridge.Image[*ggfx.Image]()
-	if hooks.Original(screen) != screen || screen.Bounds() != image.Rect(0, 0, sd.Width, sd.Height) {
-		return fmt.Errorf("remote: the screen for surface %d must be an image of %v, not a sub-image or an image of %v", sd.SurfaceID, image.Rect(0, 0, sd.Width, sd.Height), screen.Bounds())
+	if hooks.Render(screen) == nil || hooks.Original(screen) != screen || screen.Bounds() != image.Rect(0, 0, sd.Width, sd.Height) {
+		return fmt.Errorf("remote: the screen for surface %d must be a live image of %v, not disposed or a sub-image", sd.SurfaceID, image.Rect(0, 0, sd.Width, sd.Height))
 	}
 	if pending := hooks.Pending(screen); pending != nil {
 		pending.FlushPending(screen)
@@ -582,8 +578,8 @@ func (p *Replayer) runMulti(b *rd.Batch, targets map[uint32]*ggfx.Image, f func(
 			return fmt.Errorf("remote: duplicate screen image provided for surface %d", sd.SurfaceID)
 		}
 		seen[screen] = struct{}{}
-		if hooks.Original(screen) != screen || screen.Bounds() != image.Rect(0, 0, sd.Width, sd.Height) {
-			return fmt.Errorf("remote: the screen for surface %d must be an image of %v, not a sub-image or an image of %v", sd.SurfaceID, image.Rect(0, 0, sd.Width, sd.Height), screen.Bounds())
+		if hooks.Render(screen) == nil || hooks.Original(screen) != screen || screen.Bounds() != image.Rect(0, 0, sd.Width, sd.Height) {
+			return fmt.Errorf("remote: the screen for surface %d must be a live image of %v, not disposed or a sub-image", sd.SurfaceID, image.Rect(0, 0, sd.Width, sd.Height))
 		}
 		// Fills of the viewer's own to the image run first, as before any draw to it.
 		if pending := hooks.Pending(screen); pending != nil {

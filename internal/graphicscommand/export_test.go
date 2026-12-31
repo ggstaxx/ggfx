@@ -77,7 +77,7 @@ func (c *commandQueueManager) EnqueueDrawTrianglesForTesting(dst *Image, vertice
 }
 
 func (c *commandQueueManager) EnqueueDrawQuadsForTesting(dst *Image, quads []graphics.QuadInstance, blend graphicsdriver.Blend, dstRegion image.Rectangle, shader *Shader) {
-	c.enqueueDrawQuadsCommand(dst, [graphics.ShaderSrcImageCount]*Image{}, quads, blend, dstRegion, [graphics.ShaderSrcImageCount]image.Rectangle{}, shader, nil)
+	c.enqueueDrawQuadsCommand(dst, [graphics.ShaderSrcImageCount]*Image{}, quads, blend, dstRegion, [graphics.ShaderSrcImageCount]image.Rectangle{}, shader, nil, false)
 }
 
 func (c *commandQueueManager) TrimForTesting() {

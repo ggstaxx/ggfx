@@ -15,6 +15,7 @@
 package directx
 
 import (
+	"fmt"
 	"unsafe"
 
 	"github.com/ggstaxx/ggfx/internal/graphicsdriver"
@@ -119,7 +120,10 @@ func (g *graphics11) newConstantBuffer(size uint32) (*_ID3D11Buffer, error) {
 // uploadConstantBuffer writes data, whose version is version, to cb unless held, the version of
 // what cb holds, is version. A buffer keeps its contents between draws, so an unchanged block needs
 // no Map(WRITE_DISCARD). A held of 0 means that what cb holds is unknown.
-func (g *graphics11) uploadConstantBuffer(cb *_ID3D11Buffer, data []uint32, version uint64, held *uint64) error {
+func (g *graphics11) uploadConstantBuffer(cb *_ID3D11Buffer, bufSize uint32, data []uint32, version uint64, held *uint64) error {
+	if uint64(len(data))*4 > uint64(bufSize) {
+		return fmt.Errorf("directx: constant buffer upload of %d bytes exceeds buffer size %d", uint64(len(data))*4, bufSize)
+	}
 	if *held != 0 && *held == version {
 		return nil
 	}

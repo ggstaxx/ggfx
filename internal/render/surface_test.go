@@ -1030,7 +1030,7 @@ func (s *batchFailSurface) createdCount() int {
 }
 
 // noClearBatchFailDriver is a driver that keeps the screen cleared itself
-// (NeedsClearingScreen() == false, like Zig Metal), so Screen() queues no clear, and whose
+// (NeedsClearingScreen() == false, like zzfx Metal), so Screen() queues no clear, and whose
 // next End can be made to fail recoverably, rolling back the batch's screen creations.
 type noClearBatchFailDriver struct {
 	graphicsdriver.Graphics

@@ -86,9 +86,10 @@ type Options struct {
 	// says.
 	//
 	// In SingleThread mode every operation that executes graphics commands—including [BeginFrame],
-	// [Flush], [Trim], [Terminate], [PollReleases], [Surface.DisposeSync], [ggfx.NewExternalDMABufImage], and
-	// [ggfx.Image] pixel reads ([ggfx.Image.At], [ggfx.Image.RGBA64At], [ggfx.Image.ReadPixels])—
-	// must be called on the
+	// [Flush], [Trim], [Terminate], [PollReleases], [Surface.DisposeSync],
+	// [ggfx.NewExternalDMABufImage], [ggfx.NewExternalIOSurfaceImage],
+	// [ggfx.NewExternalD3DTextureImage], and [ggfx.Image] pixel reads ([ggfx.Image.At],
+	// [ggfx.Image.RGBA64At], [ggfx.Image.ReadPixels])—must be called on the
 	// renderer's thread (on desktop OpenGL, the OS thread that holds the drawing context; Terminate
 	// makes the context current on the calling thread to release it).
 	SingleThread bool
@@ -291,8 +292,9 @@ func (f Frame) End() error {
 // of its vertices, so a process that begins no frame keeps every one it makes: a benchmark that
 // paints a million times with no renderer holds a million draws. Such a process calls
 // DiscardDeferred now and then. What was deferred is lost, the contents of the images it drew to
-// with it, so a process that will begin a frame does not call it. The deallocation of an external
-// image ([ggfx.NewExternalDMABufImage]) alone is kept, as the image's producer waits for it.
+// with it, so a process that will begin a frame does not call it. The deallocations of external
+// images ([ggfx.NewExternalDMABufImage], [ggfx.NewExternalIOSurfaceImage],
+// [ggfx.NewExternalD3DTextureImage]) alone are kept, as their producers wait for them.
 func DiscardDeferred() {
 	render.DiscardDeferred()
 }

@@ -382,3 +382,49 @@ func TestReadPixelsNV12Guards(t *testing.T) {
 		t.Errorf("ReadPixelsNV12 of an empty region: %v", err)
 	}
 }
+
+// Regression test for [H-09]: when graphicscommand rejects an invalid driver ExternalImageResult
+// and disposes the partial driver images, the caller's onRelease callback must NOT be invoked.
+func TestFailedExternalImportDoesNotInvokeOnRelease(t *testing.T) {
+	p := &nv12Planes{}
+	var released atomic.Int64
+	_, err := atlas.NewExternalImage(render.GraphicsDriver(), func(release func()) (*graphicscommand.Image, *graphicscommand.Image, graphicsdriver.YUVMatrix, graphicsdriver.YUVRange, error) {
+		return graphicscommand.NewExternalImage(func() (graphicsdriver.ExternalImageResult, error) {
+			p.refs = 2
+			p.onRelease = release
+			// Return mismatched UV dimensions (valid Y=8x8 expects UV=4x4, give invalid 3x3)
+			// so validateExternalImageResult rejects and calls res.Dispose().
+			return graphicsdriver.ExternalImageResult{
+				Image:    &nv12PlaneImage{p: p, index: 0},
+				UVImage:  &nv12PlaneImage{p: p, index: 1},
+				Width:    8,
+				Height:   8,
+				UVWidth:  3,
+				UVHeight: 3,
+			}, nil
+		}, "test-invalid")
+	}, func() { released.Add(1) }, nil)
+	if err == nil {
+		t.Fatal("NewExternalImage with invalid UV dimensions succeeded, want error")
+	}
+	if y, uv := p.counts(); y != 1 || uv != 1 {
+		t.Errorf("rejected import disposed Y=%d UV=%d times, want 1, 1", y, uv)
+	}
+	time.Sleep(10 * time.Millisecond)
+	if got := released.Load(); got != 0 {
+		t.Errorf("onRelease called %d times for failed import, want 0", got)
+	}
+}
+
+// Regression test for NV12 GPU memory accounting: Y plane is 1 Bpp and UV plane is 2 Bpp.
+func TestNV12GPUMemoryAccounting(t *testing.T) {
+	before := atlas.TotalGPUImageMemoryUsageInBytes()
+	p := &nv12Planes{}
+	img := importNV12Planes(t, p, 16, 10, 0, 0, nil, nil)
+	defer img.Deallocate()
+	// Y: 16*10*1 = 160 bytes; UV: 8*5*2 = 80 bytes; total = 240 bytes (1.5 bytes/pixel).
+	wantDelta := int64(16*10*1 + 8*5*2)
+	if got := atlas.TotalGPUImageMemoryUsageInBytes() - before; got != wantDelta {
+		t.Errorf("NV12 GPU memory delta = %d, want %d", got, wantDelta)
+	}
+}

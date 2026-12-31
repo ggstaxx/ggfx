@@ -34,6 +34,7 @@ import (
 	"github.com/ggstaxx/ggfx"
 	"github.com/ggstaxx/ggfx/host"
 	"github.com/ggstaxx/ggfx/internal/render"
+	"github.com/ggstaxx/ggfx/vector"
 )
 
 const (
@@ -1443,5 +1444,76 @@ func TestExternalIOSurfaceNV12MalformedRejectedWithoutAbort(t *testing.T) {
 	}
 	if called.Load() {
 		t.Fatal("onRelease must not be called on failed import")
+	}
+}
+
+// Regression tests for [H-10], [M-01], [M-03], and [M-04]:
+//   - DrawImages on a deallocated external image draws nothing without panicking.
+//   - NewImageFromImageWithOptions(..., Format: PixelFormatAlpha) on a deallocated NV12 external
+//     image produces transparent pixels rather than opaque white.
+//   - vector.FillPath panics immediately on a read-only external image instead of deferring work.
+//   - ReadPixels on an empty sub-image of a non-NV12 external image returns without reading.
+func TestExternalIOSurfaceDeallocatedAndReadOnlyContracts(t *testing.T) {
+	requireIOSurfaceSupport(t)
+	const w, h = 8, 8
+
+	// 1. Non-NV12 external image: vector.FillPath panics immediately; empty sub-image ReadPixels
+	//    succeeds; DrawImages after Deallocate draws nothing without panicking.
+	rgbaSurf := makeRootTestIOSurface(t, w, h, testIOSurfaceBGRA, 4)
+	ext, err := ggfx.NewExternalIOSurfaceImage(ggfx.IOSurfaceDesc{Surface: rgbaSurf}, nil)
+	if err != nil {
+		t.Fatalf("NewExternalIOSurfaceImage: %v", err)
+	}
+
+	// [M-03]: vector.FillPath on a read-only external image must panic immediately.
+	func() {
+		defer func() {
+			if r := recover(); r == nil {
+				t.Fatal("vector.FillPath on external image did not panic")
+			}
+		}()
+		var p vector.Path
+		p.MoveTo(0, 0)
+		p.LineTo(4, 0)
+		p.LineTo(4, 4)
+		p.Close()
+		vector.FillPath(ext, &p, nil, nil)
+	}()
+
+	// [M-04]: empty sub-image ReadPixels must be a no-op without failing.
+	emptySub := ext.SubImage(image.Rectangle{}).(*ggfx.Image)
+	emptySub.ReadPixels(nil)
+
+	// [H-10]: DrawImages after Deallocate must match DrawImage (draw nothing, no panic).
+	ext.Deallocate()
+	dst := ggfx.NewImage(w, h)
+	defer dst.Deallocate()
+	dst.DrawImages([]ggfx.ImageDraw{{Image: ext}}, nil)
+	pix := make([]byte, w*h*4)
+	dst.ReadPixels(pix)
+	for idx, b := range pix {
+		if b != 0 {
+			t.Fatalf("DrawImages from deallocated external image wrote non-zero byte %d at %d", b, idx)
+		}
+	}
+
+	// [M-01]: NewImageFromImageWithOptions(..., PixelFormatAlpha) on a deallocated NV12 image
+	//         must yield transparent alpha (0), not opaque 0xff.
+	if slices.Contains(host.QueryIOSurfaceInfo().PixelFormats, testIOSurfaceNV12Limited) {
+		nv12Surf := makeRootNV12IOSurface(t, w, h, testIOSurfaceNV12Limited, false)
+		nv12Img, err := ggfx.NewExternalIOSurfaceImage(ggfx.IOSurfaceDesc{Surface: nv12Surf}, nil)
+		if err != nil {
+			t.Fatalf("NewExternalIOSurfaceImage(NV12): %v", err)
+		}
+		nv12Img.Deallocate()
+		alphaCopy := ggfx.NewImageFromImageWithOptions(nv12Img, &ggfx.NewImageFromImageOptions{Format: ggfx.PixelFormatAlpha})
+		defer alphaCopy.Deallocate()
+		aPix := make([]byte, w*h)
+		alphaCopy.ReadPixels(aPix)
+		for idx, a := range aPix {
+			if a != 0 {
+				t.Fatalf("PixelFormatAlpha copy of deallocated NV12 image has alpha %d at %d, want 0", a, idx)
+			}
+		}
 	}
 }

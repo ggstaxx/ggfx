@@ -59,11 +59,21 @@ func isolateDeferredForTest(t *testing.T) {
 		deferredActive, deferredSpare = savedActive, savedSpare
 		deferredTerminated = savedTerminated
 		if extra != nil {
-			if len(extra.funcs) > 0 && !deferredTerminated {
-				b := ensureDeferredBatchLocked()
-				for _, f := range extra.funcs {
-					b.funcs = append(b.funcs, f)
-					b.ops = append(b.ops, deferredOpFunc)
+			if !deferredTerminated {
+				var fIdx, rIdx int
+				for _, op := range extra.ops {
+					switch op {
+					case deferredOpFunc:
+						b := ensureDeferredBatchLocked()
+						b.funcs = append(b.funcs, extra.funcs[fIdx])
+						b.ops = append(b.ops, deferredOpFunc)
+						fIdx++
+					case deferredOpExternalRelease:
+						b := ensureDeferredBatchLocked()
+						b.externalReleases = append(b.externalReleases, extra.externalReleases[rIdx])
+						b.ops = append(b.ops, deferredOpExternalRelease)
+						rIdx++
+					}
 				}
 			}
 			extra.clearAll()
@@ -583,4 +593,45 @@ func TestDeallocateCleansSetsAndBackendCreatedFlag(t *testing.T) {
 		t.Fatalf("fresh after Deallocate: backendCreatedInThisFrame=%v setPos=%v, want false, [0 0]", fresh.backendCreatedInThisFrame, fresh.setPos)
 	}
 	backendsM.Unlock()
+}
+
+// Regression test for [M-05]: appendDeferredRelease must execute in exact FIFO order with
+// regular deferred ops (not after all of deferredActive), while DiscardDeferred retains
+// external releases and drops regular deferred ops.
+func TestDeferredExternalReleaseFIFOAndDiscard(t *testing.T) {
+	isolateDeferredForTest(t)
+
+	var order []string
+	appendDeferred(func() { order = append(order, "op1") })
+	appendDeferredRelease(func() { order = append(order, "rel1") })
+	appendDeferred(func() { order = append(order, "op2") })
+	appendDeferredRelease(func() { order = append(order, "rel2") })
+	flushDeferred()
+
+	want := []string{"op1", "rel1", "op2", "rel2"}
+	if len(order) != len(want) {
+		t.Fatalf("FIFO order = %v, want %v", order, want)
+	}
+	for i := range want {
+		if order[i] != want[i] {
+			t.Fatalf("FIFO order = %v, want %v", order, want)
+		}
+	}
+
+	// DiscardDeferred must drop regular ops while keeping external releases in order.
+	order = order[:0]
+	appendDeferred(func() { order = append(order, "dropped1") })
+	appendDeferredRelease(func() { order = append(order, "kept1") })
+	appendDeferred(func() { order = append(order, "dropped2") })
+	appendDeferredRelease(func() { order = append(order, "kept2") })
+	DiscardDeferred()
+	if !hasDeferredReleases() {
+		t.Fatal("hasDeferredReleases() = false after DiscardDeferred")
+	}
+	flushDeferred()
+
+	wantKept := []string{"kept1", "kept2"}
+	if len(order) != len(wantKept) || order[0] != "kept1" || order[1] != "kept2" {
+		t.Fatalf("order after DiscardDeferred = %v, want %v", order, wantKept)
+	}
 }

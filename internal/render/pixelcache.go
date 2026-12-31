@@ -112,7 +112,7 @@ func (c *pixelCache) init(owner *Image, width, height, bpp int) {
 // tileSize returns the width and height in pixels of a tile.
 // For a small image, a single tile covers the whole image.
 func (c *pixelCache) tileSize() (int, int) {
-	if c.bpp*c.width*c.height > maxPixelsCacheSize {
+	if int64(c.bpp)*int64(c.width)*int64(c.height) > maxPixelsCacheSize {
 		return dividedTileSize, dividedTileSize
 	}
 	return c.width, c.height

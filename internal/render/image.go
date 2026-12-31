@@ -227,6 +227,18 @@ func (i *Image) InvalidateOnLostDraw() {
 	i.img.InvalidateOnLostDraw()
 }
 
+// IsDisposed reports whether i has been permanently disposed (such as a deallocated external
+// image or a replaced/disposed screen image). It is safe to call from any goroutine.
+func (i *Image) IsDisposed() bool {
+	return i.disposed.Load()
+}
+
+// IsExternal reports whether i wraps a read-only external GPU texture (DMA-BUF, IOSurface, or
+// D3D shared texture).
+func (i *Image) IsExternal() bool {
+	return i.external
+}
+
 // CanBeSource reports whether i can be a rendering source: every image can but a screen whose
 // graphics driver cannot read it, or a disposed screen image.
 func (i *Image) CanBeSource() bool {
@@ -593,6 +605,9 @@ func (i *Image) readPixels(pixels []byte, region image.Rectangle) error {
 		return nil
 	}
 	if i.external {
+		if region.Empty() {
+			return nil
+		}
 		if i.nv12 {
 			return i.readNV12Locked(pixels, region)
 		}

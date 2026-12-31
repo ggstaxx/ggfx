@@ -322,7 +322,7 @@ func Library() GraphicsLibrary {
 	return GraphicsLibrary(library.Load())
 }
 
-// DriverImplementation returns the active graphics driver implementation: "go", "zig", or
+// DriverImplementation returns the active graphics driver implementation: "go", "zzfx", or
 // "remote" for the remote driver; or "" before Init.
 func DriverImplementation() string {
 	if v, ok := driverImpl.Load().(string); ok {
@@ -418,7 +418,7 @@ func DrainDisposals() error {
 	lifecycleM.RLock()
 	defer lifecycleM.RUnlock()
 
-	if state.Load() != phaseRunning {
+	if state.Load() != phaseRunning || !deviceReady.Load() || driver == nil {
 		return nil
 	}
 	if inFrame.Load() {
@@ -436,24 +436,39 @@ func DrainDisposals() error {
 // as if a long idle had elapsed. Must be called outside a frame.
 func Trim() error {
 	lifecycleM.RLock()
-	defer lifecycleM.RUnlock()
-
 	if state.Load() != phaseRunning {
+		lifecycleM.RUnlock()
 		return nil
 	}
 	if inFrame.Load() {
+		lifecycleM.RUnlock()
 		panic("render: Trim must be called outside a frame")
 	}
-
-	drainErr := atlas.DrainForTrim(driver)
+	var drainErr error
+	if deviceReady.Load() && driver != nil {
+		drainErr = atlas.DrainForTrim(driver)
+	}
+	lifecycleM.RUnlock()
 
 	const minAdvance = 2*graphicscommand.BufferPeakWindow + recent.Window
 	cur := recent.Now()
 	target := ((cur+minAdvance)/recent.Window + 1) * recent.Window
 	now := recent.AdvanceBy(target - cur)
 
+	// Run frame sweepers with no render or image locks held, matching AddFrameSweeper's contract
+	// and Flush so a sweeper can never 3-way deadlock with a concurrent Terminate().
 	sweep(now)
-	trimErr := atlas.Trim(driver, now)
+
+	lifecycleM.RLock()
+	defer lifecycleM.RUnlock()
+	if state.Load() != phaseRunning {
+		return drainErr
+	}
+	var trimDrv graphicsdriver.Graphics
+	if deviceReady.Load() {
+		trimDrv = driver
+	}
+	trimErr := atlas.Trim(trimDrv, now)
 	err := errors.Join(drainErr, trimErr)
 	if err != nil {
 		setError(err)

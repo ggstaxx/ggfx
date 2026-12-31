@@ -27,7 +27,7 @@ import (
 )
 
 // SurfaceTarget is what a surface presents to: an [NSView] for Metal, an [HWND] for DirectX, an
-// [X11Window] or [WaylandSurface] for Vulkan (Zig Vulkan driver), a [GLWindow] for OpenGL on the
+// [X11Window] or [WaylandSurface] for Vulkan (zzfx Vulkan driver), a [GLWindow] for OpenGL on the
 // desktop, a [RemoteTarget] for remote rendering, and a Canvas in the browser.
 type SurfaceTarget interface {
 	// surfaceDescriptor returns the typed descriptor passed to the graphics driver.
@@ -56,7 +56,7 @@ func (h HWND) surfaceDescriptor() graphicsdriver.SurfaceDescriptor {
 }
 
 // X11Window is an X11 Display* and Window XID, the target of a Vulkan surface on X11.
-// Only the Zig Vulkan driver supports X11Window.
+// Only the zzfx Vulkan driver supports X11Window.
 type X11Window struct {
 	Display uintptr
 	Window  uintptr
@@ -73,7 +73,7 @@ func (w X11Window) surfaceDescriptor() graphicsdriver.SurfaceDescriptor {
 }
 
 // WaylandSurface is a wl_display* and wl_surface*, the target of a Vulkan surface on Wayland.
-// Only the Zig Vulkan driver supports WaylandSurface.
+// Only the zzfx Vulkan driver supports WaylandSurface.
 type WaylandSurface struct {
 	Display uintptr
 	Surface uintptr
@@ -116,7 +116,7 @@ type Surface struct {
 }
 
 // NewSurface makes a surface for target. transparent asks for a surface that composites with
-// what is behind it. The Go DirectX driver returns an error for one; the Zig DirectX 12 driver
+// what is behind it. The Go DirectX driver returns an error for one; the zzfx DirectX 12 driver
 // makes one only for a window with WS_EX_NOREDIRECTIONBITMAP, through DirectComposition, and
 // returns an error otherwise. NewSurface is called on the main thread, after [Init].
 func NewSurface(target SurfaceTarget, transparent bool) (*Surface, error) {
@@ -135,6 +135,9 @@ func NewSurface(target SurfaceTarget, transparent bool) (*Surface, error) {
 // FramebufferSize returns the size in pixels of the drawing buffer behind s, and whether the
 // graphics driver knows it. Only WebGL does, whose canvas decides it.
 func (s *Surface) FramebufferSize() (width, height int, ok bool) {
+	if s == nil {
+		return 0, 0, false
+	}
 	return s.surface.FramebufferSize()
 }
 
@@ -151,16 +154,19 @@ type WindowState struct {
 
 	// Hidden is set while the window is not shown: ordered out, minimized, or unmapped, not merely
 	// covered, which a window switcher still shows. Metal then lets go of the drawables it keeps
-	// for the window (the first frame after draws it whole), Zig Vulkan skips swapchain acquire
+	// for the window (the first frame after draws it whole), zzfx Vulkan skips swapchain acquire
 	// and present, and OpenGL skips presenting the surface.
 	Hidden bool
 }
 
 // SetWindowState tells s what its window is doing. A window system sets it before each frame
 // drawn to s, on the goroutine that begins the frame; a surface whose state was never set is a
-// window at rest. Metal, Zig Vulkan, and OpenGL honor Hidden; Metal also honors LiveResizing and
+// window at rest. Metal, zzfx Vulkan, and OpenGL honor Hidden; Metal also honors LiveResizing and
 // Fullscreen.
 func (s *Surface) SetWindowState(state WindowState) {
+	if s == nil {
+		return
+	}
 	s.surface.SetWindowState(state.LiveResizing, state.Fullscreen, state.Hidden)
 }
 
@@ -170,14 +176,24 @@ func (s *Surface) SetWindowState(state WindowState) {
 // needs drawing over it. Else the screen is cleared, and the frame is
 // drawn whole. A driver that cannot keep a frame always reports false;
 // Metal can.
-func (s *Surface) Kept() bool { return s.surface.Kept() }
+func (s *Surface) Kept() bool {
+	if s == nil {
+		return false
+	}
+	return s.surface.Kept()
+}
 
 // SetDamage tells s, while a frame is drawn to it, the parts of the frame
 // in pixels that differ from the frame presented before it, for the
 // present to show those alone and the compositor to read no more. Every
 // pixel in them must be drawn. nil, the default each frame, presents all
 // of the frame; a driver that cannot present a part does so too.
-func (s *Surface) SetDamage(rects []image.Rectangle) { s.surface.SetDamage(rects) }
+func (s *Surface) SetDamage(rects []image.Rectangle) {
+	if s == nil {
+		return
+	}
+	s.surface.SetDamage(rects)
+}
 
 // NativeLoopKind identifies the compositor-side animation attached to a NativeLoop.
 type NativeLoopKind = graphicsdriver.NativeLoopKind
@@ -193,16 +209,31 @@ const (
 type NativeLoop = graphicsdriver.NativeLoop
 
 // SupportsLoops reports whether s supports compositor-driven NativeLoops.
-func (s *Surface) SupportsLoops() bool { return s.surface.SupportsLoops() }
+func (s *Surface) SupportsLoops() bool {
+	if s == nil {
+		return false
+	}
+	return s.surface.SupportsLoops()
+}
 
 // SetLoops sets the compositor-driven NativeLoops presented atomically with
 // the current frame. Returns false when s does not support native loops.
-func (s *Surface) SetLoops(loops []NativeLoop) bool { return s.surface.SetLoops(loops) }
+func (s *Surface) SetLoops(loops []NativeLoop) bool {
+	if s == nil {
+		return false
+	}
+	return s.surface.SetLoops(loops)
+}
 
 // SupportsUnderlay reports whether s supports dynamic backing opacity (SetOpaque)
 // for hole-punch native child views. It does not promise SyncNextPresent: callers must
 // check that one's result.
-func (s *Surface) SupportsUnderlay() bool { return s.surface.SupportsUnderlay() }
+func (s *Surface) SupportsUnderlay() bool {
+	if s == nil {
+		return false
+	}
+	return s.surface.SupportsUnderlay()
+}
 
 // SetOpaque updates s's target backing opacity (false punches a transparent hole
 // for native underlay views behind s; true restores opaque compositing). On Metal
@@ -211,7 +242,12 @@ func (s *Surface) SupportsUnderlay() bool { return s.surface.SupportsUnderlay() 
 // frame already drawn but not yet presented keeps the old mode; the swapchain is
 // recreated for that frame, and the window keeps showing the old one until the new
 // one's first frame is ready.
-func (s *Surface) SetOpaque(opaque bool) { s.surface.SetOpaque(opaque) }
+func (s *Surface) SetOpaque(opaque bool) {
+	if s == nil {
+		return
+	}
+	s.surface.SetOpaque(opaque)
+}
 
 // SyncNextPresent registers a one-shot hook fn to run on the main thread inside
 // s's next presentation transaction (e.g. aligning a sibling WKWebView frame with
@@ -241,7 +277,12 @@ func (s *Surface) SetOpaque(opaque bool) { s.surface.SetOpaque(opaque) }
 //
 // If s is not drawn in the frame, or its present fails, fn runs all the same, at the end
 // of the next present of any surface. It is dropped if s is disposed first.
-func (s *Surface) SyncNextPresent(fn func()) bool { return s.surface.SyncNextPresent(fn) }
+func (s *Surface) SyncNextPresent(fn func()) bool {
+	if s == nil {
+		return false
+	}
+	return s.surface.SyncNextPresent(fn)
+}
 
 // DCompDevice returns the Windows DirectComposition IDCompositionDevice pointer backing s,
 // or 0 on platforms or drivers without DirectComposition underlay support. The pointer is
@@ -319,6 +360,9 @@ func (s *Surface) CommitDComp() error {
 // Dispose deallocates the screen and releases s after the commands queued before it. A window
 // system disposes a window's surface before it destroys the window.
 func (s *Surface) Dispose() {
+	if s == nil {
+		return
+	}
 	if s.screen != nil {
 		bridge.Image[*ggfx.Image]().DiscardPending(s.screen)
 		s.screen = nil
@@ -335,6 +379,9 @@ func (s *Surface) Dispose() {
 // In [Options.SingleThread] mode, DisposeSync must be called on the renderer's thread.
 func (s *Surface) DisposeSync() error {
 	render.CheckOutsideFrame("host: Surface.DisposeSync")
+	if s == nil {
+		return nil
+	}
 	if s.screen != nil {
 		bridge.Image[*ggfx.Image]().DiscardPending(s.screen)
 		s.screen = nil
